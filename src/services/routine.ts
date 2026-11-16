@@ -1,0 +1,25 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export type RoutineBlock = Database["public"]["Tables"]["routine_blocks"]["Row"];
+export type WeeklyFocus = Database["public"]["Tables"]["weekly_focus"]["Row"];
+export type WorkoutPlan = Database["public"]["Tables"]["workout_plans"]["Row"];
+
+export type WorkoutExercise = { name: string; optional?: boolean };
+
+/** Everything the home screen needs for a given weekday. RLS limits rows to the signed-in user. */
+export async function fetchDayOverview(weekday: number) {
+  const [blocks, focus, workouts] = await Promise.all([
+    supabase.from("routine_blocks").select("*").is("deleted_at", null).contains("weekdays", [weekday]).order("start_time"),
+    supabase.from("weekly_focus").select("*").is("deleted_at", null).eq("weekday", weekday).order("sort_order"),
+    supabase.from("workout_plans").select("*").is("deleted_at", null).eq("weekday", weekday).order("sort_order"),
+  ]);
+  if (blocks.error) throw blocks.error;
+  if (focus.error) throw focus.error;
+  if (workouts.error) throw workouts.error;
+  return { blocks: blocks.data, focus: focus.data, workouts: workouts.data };
+}
+
+export const dayOverviewQuery = (weekday: number) =>
+  queryOptions({ queryKey: ["day-overview", weekday], queryFn: () => fetchDayOverview(weekday) });

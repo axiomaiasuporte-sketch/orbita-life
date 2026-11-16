@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All UI strings live in `src/i18n/pt-BR.ts`; components import `t` from there — keeps the app ready for translation.
+- Database access goes through `src/services/*` (query options + mutations); route components never call Supabase directly — keeps logic portable to a future native app.
+- Every user-owned table has `user_id NOT NULL`, RLS policies scoped to `auth.uid()`, and the `force_owner`/`lock_owner` triggers — ownership is enforced in the database, never trusted from the client.
+- Recurring items are templates (`task_templates`) plus per-day occurrences (`tasks`, unique on template+date) — editing a template never rewrites past history.
+- Username sign-in is resolved only in `src/lib/auth.functions.ts` (server) with generic errors and per-username rate limiting — e-mails are never exposed to the browser.
+- The owner's predefined routine is applied only by `apply_owner_template` via DB triggers when an `owner_allowlist` e-mail is confirmed — never by signup order or client code.
+- Money is stored as integer cents — avoids floating-point errors.
+- Design tokens (colors, gradients, shadows, motion) live only in `src/styles.css`; components use semantic classes/variants.

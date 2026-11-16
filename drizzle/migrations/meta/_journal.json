@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794802983242,
+      "tag": "0000_etapa1_base_schema",
+      "breakpoints": true
+    }
+  ]
+}
