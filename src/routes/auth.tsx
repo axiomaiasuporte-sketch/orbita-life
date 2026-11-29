@@ -13,10 +13,14 @@ import { cn } from "@/lib/utils";
 type Mode = "entrar" | "criar" | "recuperar";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: Mode; redirect?: string } => ({
-    mode: search.mode === "criar" || search.mode === "recuperar" ? search.mode : search.mode === "entrar" ? "entrar" : undefined,
-    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { mode?: Mode | undefined; redirect?: string | undefined } => {
+    const m = search["mode"];
+    const r = search["redirect"];
+    return {
+      mode: m === "criar" || m === "recuperar" || m === "entrar" ? m : undefined,
+      redirect: typeof r === "string" ? r : undefined,
+    };
+  },
   head: () => ({
     meta: [
       { title: t.auth.metaTitle },
