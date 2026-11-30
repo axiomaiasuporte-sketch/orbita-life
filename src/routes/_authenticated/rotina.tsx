@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Clock3, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -90,7 +90,7 @@ function RoutinePage() {
     ]);
   }
 
-  async function handleSave(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.title.trim()) {
       toast.error("Dê um nome para essa atividade.");
