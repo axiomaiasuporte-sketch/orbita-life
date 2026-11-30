@@ -53,10 +53,19 @@ export function normalizeExerciseName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-export function searchExerciseCatalog(query: string) {
+export function searchExerciseCatalog(query: string, publicMedia: PublicExerciseMedia[] = []) {
+  const remoteItems: ExerciseCatalogItem[] = publicMedia.map((item) => ({
+    name: item.name,
+    aliases: [],
+    instructions: item.description ?? "",
+    searchTerms: [item.name],
+  }));
+  const catalog = [...EXERCISE_CATALOG, ...remoteItems.filter((remote) =>
+    !EXERCISE_CATALOG.some((local) => normalizeExerciseName(local.name) === normalizeExerciseName(remote.name))
+  )];
   const normalized = normalizeExerciseName(query);
-  if (!normalized) return EXERCISE_CATALOG.slice(0, 12);
-  return EXERCISE_CATALOG.filter((item) => {
+  if (!normalized) return catalog.slice(0, 12);
+  return catalog.filter((item) => {
     const terms = [item.name, ...item.aliases];
     return terms.some((term) => normalizeExerciseName(term).includes(normalized) || normalized.includes(normalizeExerciseName(term)));
   }).slice(0, 8);
