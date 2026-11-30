@@ -536,6 +536,53 @@ export type Database = {
           },
         ]
       }
+      notes: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          is_favorite: boolean
+          title: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          content?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_favorite?: boolean
+          title: string
+          type?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_favorite?: boolean
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_profile_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_focus: {
         Row: {
           at_time: string | null
