@@ -73,7 +73,8 @@ function WorkoutsPage() {
   }
   function chooseCatalogExercise(name: string) {
     const item = EXERCISE_CATALOG.find((entry) => entry.name === name);
-    setExercise((current) => ({ ...current, name, instructions: item?.instructions ?? current.instructions ?? "", mediaUrl: findExerciseMedia(name) ?? current.mediaUrl ?? "" }));
+    const remote = publicMedia.find((entry) => normalizeExerciseName(entry.name) === normalizeExerciseName(name));
+    setExercise((current) => ({ ...current, name, instructions: item?.instructions ?? remote?.description ?? current.instructions ?? "", mediaUrl: findExerciseMedia(name) ?? current.mediaUrl ?? "" }));
   }
   function saveExercise(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
