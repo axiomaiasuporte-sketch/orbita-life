@@ -1,16 +1,35 @@
 import type { ExerciseCatalogItem } from "@/data/exercise-library";
 
-export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatalogItem, "name" | "imageStart" | "imagePeak" | "imageMain"> }) {
-  const images = exercise.imageStart || exercise.imagePeak
-    ? [exercise.imageStart ? { src: exercise.imageStart, label: "INÍCIO" } : null, exercise.imagePeak ? { src: exercise.imagePeak, label: "MOVIMENTO" } : null].filter((item): item is { src: string; label: string } => item !== null)
-    : exercise.imageMain
-      ? [{ src: exercise.imageMain, label: "DEMONSTRAÇÃO" }]
-      : [];
-  if (!images.length) return <div className="mt-3 rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">Este exercício não possui ilustração cadastrada na biblioteca.</div>;
+const IMAGE_BASE = "https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/";
+
+export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatalogItem, "id" | "name" | "imageStart" | "imagePeak" | "imageMain"> }) {
+  const candidates = [
+    exercise.imageStart,
+    exercise.imagePeak,
+    exercise.imageMain,
+    IMAGE_BASE + exercise.id + "-start.webp",
+    IMAGE_BASE + exercise.id + "-peak.webp",
+    IMAGE_BASE + exercise.id + "-main.webp",
+  ].filter((value, index, all): value is string => Boolean(value) && all.indexOf(value) === index);
+
+  if (!candidates.length) return <div className="mt-3 rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">Demonstração indisponível para este exercício.</div>;
+
   return <div className="mt-3 grid grid-cols-2 gap-2">
-    {images.map((image) => <figure key={image.src} className="overflow-hidden rounded-lg border border-border bg-white">
-      <img src={image.src} alt={exercise.name + " — " + image.label.toLowerCase()} loading="lazy" className="aspect-square w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-      <figcaption className="border-t border-violet-100 px-2 py-1.5 text-center text-[10px] font-semibold tracking-wider text-violet-700">{image.label}</figcaption>
+    {candidates.slice(0, 2).map((src, index) => <figure key={src} className="overflow-hidden rounded-lg border border-border bg-white">
+      <img
+        src={src}
+        alt={exercise.name + " — demonstração"}
+        loading="lazy"
+        className="aspect-square w-full object-contain"
+        onError={(event) => {
+          const image = event.currentTarget;
+          const nextIndex = Number(image.dataset.fallbackIndex || "0") + 1;
+          image.dataset.fallbackIndex = String(nextIndex);
+          if (nextIndex < candidates.length) image.src = candidates[nextIndex];
+          else image.style.display = "none";
+        }}
+      />
+      <figcaption className="border-t border-violet-100 px-2 py-1.5 text-center text-[10px] font-semibold tracking-wider text-violet-700">{index === 0 ? "DEMONSTRAÇÃO" : "MOVIMENTO"}</figcaption>
     </figure>)}
   </div>;
 }
