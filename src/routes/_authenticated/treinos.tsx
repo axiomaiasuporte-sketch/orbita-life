@@ -25,7 +25,7 @@ const emptyExercise = (): WorkoutExercise => ({ name: "", sets: 3, reps: 10, dur
 function ExerciseMedia({ src, alt }: { src?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
-  const isVideo = Boolean(src && /\\.(mp4|webm|ogg)(\\?.*)?$/i.test(src));
+  const isVideo = Boolean(src && /\.(mp4|webm|ogg)(\?.*)?$/i.test(src));
   return (
     <div className="mt-3 flex min-h-40 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700">
       {!src || failed ? (
