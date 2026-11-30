@@ -32,3 +32,34 @@ export async function updateProfile(userId: string, patch: { full_name?: string;
     throw error;
   }
 }
+export type OnboardingData = {
+  name: string;
+  spaceName: string;
+  goal: string;
+  style: string;
+  dayStart: string;
+  weekStart: number;
+  wake: string;
+  sleep: string;
+  theme: string;
+  accent: string;
+  timeFormat: string;
+  modules: Record<string, boolean>;
+  notifications: Record<string, boolean>;
+  blocks: Array<{ title: string; start: string; end: string; category: string; weekdays: number[] }>;
+};
+
+export async function saveOnboardingProgress(step: number, data: OnboardingData) {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("not_authenticated");
+  const { error } = await supabase.from("profiles").update({
+    onboarding_step: Math.min(Math.max(step, 0), 4),
+    onboarding_data: data as unknown as Database["public"]["Tables"]["profiles"]["Update"]["onboarding_data"],
+  }).eq("id", auth.user.id);
+  if (error) throw error;
+}
+
+export async function finishOnboarding(data: OnboardingData) {
+  const { error } = await supabase.rpc("finish_onboarding", { p_data: data as unknown as Database["public"]["Functions"]["finish_onboarding"]["Args"]["p_data"] });
+  if (error) throw error;
+}
