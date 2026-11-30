@@ -90,6 +90,7 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/rotina': typeof AuthenticatedRotinaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +126,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/configuracoes'
     | '/inicio'
+    | '/rotina'
   id:
     | '__root__'
     | '/'
@@ -135,6 +137,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/_authenticated/configuracoes'
     | '/_authenticated/inicio'
+    | '/_authenticated/rotina'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
