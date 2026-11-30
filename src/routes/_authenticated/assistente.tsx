@@ -134,7 +134,7 @@ function AssistantPage() {
             {step === 1 && <section className="space-y-5">
               <h2 className="text-lg font-semibold">{steps[1]}</h2>
               <ChoiceGroup label="Qual estilo combina mais com você?" value={data.style} options={[["visual", t.assistant.styles.visual], ["lista", t.assistant.styles.lista], ["flexivel", t.assistant.styles.flexivel]]} onChange={(value) => patch("style", value)} />
-              <ChoiceGroup label="Tema do aplicativo" value={data.theme} options={[["dark", "Escuro"], ["light", "Claro"], ["system", "Seguir o dispositivo"]]} onChange={(value) => patch("theme", value)} />
+              <ChoiceGroup label="Tema do aplicativo" value={data.theme} options={[["dark", "Escuro"], ["light", "Claro"], ["auto", "Seguir o dispositivo"]]} onChange={(value) => patch("theme", value)} />
               <ChoiceGroup label="Cor de destaque" value={data.accent} options={[["azul", "Azul"], ["roxo", "Roxo"], ["verde", "Verde"], ["rosa", "Rosa"]]} onChange={(value) => patch("accent", value)} />
             </section>}
             {step === 2 && <section className="space-y-5">
