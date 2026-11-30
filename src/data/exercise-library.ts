@@ -103,9 +103,16 @@ const EXERCISE_ALIASES: Record<string, string[]> = {
   "afundo": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge"],
   "afundo ou sentar e levantar": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge", "sit-to-stand"],
   "sentar e levantar": ["sit-to-stand", "chair-squat", "box-squat"],
-  "flexao": ["push-up", "pushup", "push-up"],
+  "flexao": ["push-up", "pushup"],
+  "flexoes": ["push-up", "pushup"],
   "flexao de braco": ["push-up", "pushup"],
+  "flexoes de braco": ["push-up", "pushup"],
   "flexao inclinada": ["incline-push-up", "incline-pushup", "push-up"],
+  "flexao inclinada na parede": ["wall-push-up", "incline-push-up", "push-up"],
+  "chest press com elastico": ["band-chest-press", "resistance-band-chest-press", "chest-press"],
+  "supino com elastico": ["band-chest-press", "resistance-band-chest-press", "chest-press"],
+  "triceps com elastico": ["band-triceps-extension", "triceps-band", "banded-triceps-extension", "triceps-extension"],
+  "triceps com faixa elastica": ["band-triceps-extension", "triceps-band", "banded-triceps-extension", "triceps-extension"],
   "flexao diamante": ["diamond-push-up", "diamond-pushup", "push-up"],
   "barra fixa": ["pull-up", "pullup", "chin-up"],
   "puxada": ["lat-pulldown", "pulldown", "pull-down"],
@@ -137,7 +144,7 @@ export function findCatalogExercise(items: ExerciseCatalogItem[], exerciseName: 
   const tokens = normalized.split(" ").filter((token) => token.length > 2);
   if (tokens.length) {
     return items.find((item) => {
-      const searchable = normalizeExerciseName([item.id, item.name, item.nameEnglish, item.nameSpanish].join(" "));
+      const searchable = normalizeExerciseName([item.id, item.name, item.nameEnglish, item.nameSpanish, item.equipment, ...item.primaryMuscles, ...item.secondaryMuscles].join(" "));
       return tokens.every((token) => searchable.includes(token));
     });
   }
