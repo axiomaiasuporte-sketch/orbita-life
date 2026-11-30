@@ -23,3 +23,48 @@ export async function fetchDayOverview(weekday: number) {
 
 export const dayOverviewQuery = (weekday: number) =>
   queryOptions({ queryKey: ["day-overview", weekday], queryFn: () => fetchDayOverview(weekday) });
+
+
+export type RoutineBlockInput = {
+  title: string;
+  start_time: string;
+  end_time: string | null;
+  category: string;
+  weekdays: number[];
+  items: string[];
+};
+
+export async function fetchRoutineBlocks() {
+  const { data, error } = await supabase
+    .from("routine_blocks")
+    .select("*")
+    .is("deleted_at", null)
+    .order("start_time")
+    .order("sort_order");
+  if (error) throw error;
+  return data;
+}
+
+export async function createRoutineBlock(input: RoutineBlockInput, sortOrder: number) {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("not_authenticated");
+  const { error } = await supabase.from("routine_blocks").insert({
+    ...input,
+    user_id: auth.user.id,
+    sort_order: sortOrder,
+  });
+  if (error) throw error;
+}
+
+export async function updateRoutineBlock(id: string, input: RoutineBlockInput) {
+  const { error } = await supabase.from("routine_blocks").update(input).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteRoutineBlock(id: string) {
+  const { error } = await supabase
+    .from("routine_blocks")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
