@@ -44,7 +44,6 @@ function WorkoutsPage() {
   }, [running]);
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? null;
-  const selectedExercises = useMemo(() => selectedPlan ? (Array.isArray(selectedPlan.exercises) ? selectedPlan.exercises : []) as unknown as WorkoutExercise[] : [], [selectedPlan]);
   const sortedPlans = useMemo(() => [...plans].sort((a, b) => a.weekday - b.weekday || a.sort_order - b.sort_order), [plans]);
 
   function resetForm() { setEditingId(null); setDraft(emptyDraft()); setExercise(emptyExercise()); setEditingExercise(null); }
