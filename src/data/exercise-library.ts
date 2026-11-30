@@ -54,7 +54,7 @@ const PT_TERMS: Record<string, string> = {
   "antebrazos": "antebraços", "pantorrillas": "panturrilhas", "cuadriceps": "quadríceps",
   "isquiotibiales": "posterior da coxa", "abdominal": "abdômen", "abdomen": "abdômen",
   "principiante": "iniciante", "intermedio": "intermediário", "avanzado": "avançado",
-  "fuerza": "força", "estiramiento": "alongamento", "cardio": "cardio",
+  "fuerza": "força", "cardio": "cardio",
   "equipo": "equipamento", "ninguno": "nenhum", "ninguna": "nenhuma",
   "mantenga": "mantenha", "mantener": "manter", "mantenga la": "mantenha a",
   "comience": "comece", "comenzar": "começar", "comienza": "comece", "coloque": "posicione",
@@ -72,7 +72,7 @@ const PT_TERMS: Record<string, string> = {
   "rodillas": "joelhos", "rodilla": "joelho", "codos": "cotovelos", "codo": "cotovelo",
   "brazos": "braços", "brazo": "braço", "pierna": "perna", "pies": "pés", "pie": "pé",
   "hombro": "ombro", "cadera": "quadril", "caderas": "quadris", "suelo": "chão",
-  "piso": "chão", "banco": "banco", "pecho": "peito", "cabeza": "cabeça",
+  "piso": "chão", "banco": "banco", "cabeza": "cabeça",
   "hacia arriba": "para cima", "hacia abajo": "para baixo", "a continuación": "em seguida",
   "repetir": "repita", "repita": "repita", "repeticiones": "repetições", "veces": "vezes",
   "sin": "sem", "con": "com", "sobre": "sobre", "entre": "entre", "desde": "a partir de",
@@ -110,12 +110,27 @@ const PT_EXERCISE_NAMES: Record<string, string> = {
 };
 
 export function translateExerciseText(value: string): string {
+  const phrases = Object.entries(PT_TERMS)
+    .filter(([source]) => source.includes(" "))
+    .sort(([a], [b]) => b.length - a.length);
+  let translatedText = value;
+  for (const [source, target] of phrases) {
+    translatedText = translatedText.replace(new RegExp(source.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\export function translateExerciseText(value: string): string {
   return value.replace(/[^\\s]+/g, (word) => {
     const key = word.toLocaleLowerCase("es");
     const translated = PT_TERMS[key];
     if (!translated) return word;
     if (word === word.toUpperCase()) return translated.toLocaleUpperCase("pt-BR");
     if (word[0] === word[0].toUpperCase()) return translated[0].toLocaleUpperCase("pt-BR") + translated.slice(1);
+    return translated;
+  });
+}"), "gi"), target);
+  }
+  return translatedText.replace(/\\p{L}+/gu, (word) => {
+    const translated = PT_TERMS[word.toLocaleLowerCase("es")];
+    if (!translated) return word;
+    if (word === word.toLocaleUpperCase("es")) return translated.toLocaleUpperCase("pt-BR");
+    if (word[0] === word[0].toLocaleUpperCase("es")) return translated[0].toLocaleUpperCase("pt-BR") + translated.slice(1);
     return translated;
   });
 }
