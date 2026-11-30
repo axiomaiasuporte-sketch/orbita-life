@@ -21,6 +21,7 @@ import { Route as AuthenticatedAssistenteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedRotinaRouteImport } from './routes/_authenticated/rotina'
 import { Route as AuthenticatedTreinosRouteImport } from './routes/_authenticated/treinos'
 import { Route as AuthenticatedAnotacoesRouteImport } from './routes/_authenticated/anotacoes'
+import { Route as AuthenticatedEstudosRouteImport } from './routes/_authenticated/estudos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const AuthenticatedAnotacoesRoute = AuthenticatedAnotacoesRouteImport.update({
   path: '/anotacoes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEstudosRoute = AuthenticatedEstudosRouteImport.update({
+  id: '/estudos',
+  path: '/estudos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/rotina': typeof AuthenticatedRotinaRoute
   '/treinos': typeof AuthenticatedTreinosRoute
   '/anotacoes': typeof AuthenticatedAnotacoesRoute
+  '/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -106,6 +113,8 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/rotina': typeof AuthenticatedRotinaRoute
   '/treinos': typeof AuthenticatedTreinosRoute
+  '/anotacoes': typeof AuthenticatedAnotacoesRoute
+  '/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -120,6 +129,8 @@ export interface FileRoutesById {
   '/_authenticated/assistente': typeof AuthenticatedAssistenteRoute
   '/_authenticated/rotina': typeof AuthenticatedRotinaRoute
   '/_authenticated/treinos': typeof AuthenticatedTreinosRoute
+  '/_authenticated/anotacoes': typeof AuthenticatedAnotacoesRoute
+  '/_authenticated/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/rotina'
     | '/treinos'
     | '/anotacoes'
+    | '/estudos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -160,6 +172,7 @@ export interface FileRouteTypes {
     | '/_authenticated/rotina'
     | '/_authenticated/treinos'
     | '/_authenticated/anotacoes'
+    | '/_authenticated/estudos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnotacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/estudos': {
+      id: '/_authenticated/estudos'
+      path: '/estudos'
+      fullPath: '/estudos'
+      preLoaderRoute: typeof AuthenticatedEstudosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -267,6 +287,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRotinaRoute: typeof AuthenticatedRotinaRoute
   AuthenticatedTreinosRoute: typeof AuthenticatedTreinosRoute
   AuthenticatedAnotacoesRoute: typeof AuthenticatedAnotacoesRoute
+  AuthenticatedEstudosRoute: typeof AuthenticatedEstudosRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -276,6 +297,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRotinaRoute: AuthenticatedRotinaRoute,
   AuthenticatedTreinosRoute: AuthenticatedTreinosRoute,
   AuthenticatedAnotacoesRoute: AuthenticatedAnotacoesRoute,
+  AuthenticatedEstudosRoute: AuthenticatedEstudosRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
