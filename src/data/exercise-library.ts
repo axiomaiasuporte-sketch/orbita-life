@@ -84,9 +84,11 @@ export function normalizeExerciseName(value: string) {
 export function searchExerciseCatalog(items: ExerciseCatalogItem[], query: string) {
   const normalized = normalizeExerciseName(query);
   if (!normalized) return items.slice(0, 30);
+  const aliases = EXERCISE_ALIASES[normalized] || [];
   return items.filter((item) =>
-    normalizeExerciseName(item.name).includes(normalized) ||
-    normalizeExerciseName(item.id.replace(/-/g, " ")).includes(normalized) ||
+    [item.name, item.nameEnglish, item.nameSpanish, item.id.replace(/-/g, " ")]
+      .some((value) => normalizeExerciseName(value).includes(normalized)) ||
+    aliases.some((alias) => item.id.includes(alias)) ||
     normalizeExerciseName(item.description).includes(normalized) ||
     normalizeExerciseName(item.equipment).includes(normalized) ||
     item.primaryMuscles.some((muscle) => normalizeExerciseName(muscle.replace(/_/g, " ")).includes(normalized))
@@ -112,7 +114,7 @@ export function findCatalogExercise(items: ExerciseCatalogItem[], exerciseName: 
 
   const aliases = EXERCISE_ALIASES[normalized] || [];
   for (const alias of aliases) {
-    const found = items.find((item) => item.id === alias);
+    const found = items.find((item) => item.id === alias || item.id.includes(alias));
     if (found) return found;
   }
 
