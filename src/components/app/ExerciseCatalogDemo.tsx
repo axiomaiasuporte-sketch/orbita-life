@@ -2,14 +2,12 @@ import type { ExerciseCatalogItem } from "@/data/exercise-library";
 
 const IMAGE_BASE = "https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/";
 
-export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatalogItem, "id" | "name" | "imageStart" | "imagePeak" | "imageMain"> }) {
+export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatalogItem, "name" | "imageStart" | "imagePeak" | "imageMain"> & { id?: string } }) {
   const candidates = [
     exercise.imageStart,
     exercise.imagePeak,
     exercise.imageMain,
-    IMAGE_BASE + exercise.id + "-start.webp",
-    IMAGE_BASE + exercise.id + "-peak.webp",
-    IMAGE_BASE + exercise.id + "-main.webp",
+    ...(exercise.id ? [IMAGE_BASE + exercise.id + "-start.webp", IMAGE_BASE + exercise.id + "-peak.webp", IMAGE_BASE + exercise.id + "-main.webp"] : []),
   ].filter((value, index, all): value is string => Boolean(value) && all.indexOf(value) === index);
 
   if (!candidates.length) return <div className="mt-3 rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">Demonstração indisponível para este exercício.</div>;
