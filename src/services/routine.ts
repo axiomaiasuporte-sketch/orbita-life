@@ -6,7 +6,6 @@ export type RoutineBlock = Database["public"]["Tables"]["routine_blocks"]["Row"]
 export type WeeklyFocus = Database["public"]["Tables"]["weekly_focus"]["Row"];
 export type WorkoutPlan = Database["public"]["Tables"]["workout_plans"]["Row"];
 
-export type WorkoutExercise = { name: string; optional?: boolean };
 
 /** Everything the home screen needs for a given weekday. RLS limits rows to the signed-in user. */
 export async function fetchDayOverview(weekday: number) {
@@ -64,6 +63,65 @@ export async function updateRoutineBlock(id: string, input: RoutineBlockInput) {
 export async function deleteRoutineBlock(id: string) {
   const { error } = await supabase
     .from("routine_blocks")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+
+export type WorkoutExercise = {
+  name: string;
+  optional?: boolean;
+  sets?: number;
+  reps?: number;
+  durationSeconds?: number;
+  restSeconds?: number;
+  instructions?: string;
+  mediaUrl?: string;
+};
+
+export type WorkoutPlanInput = {
+  title: string;
+  weekday: number;
+  kind: string;
+  at_time: string | null;
+  exercises: WorkoutExercise[];
+};
+
+export async function fetchWorkoutPlans() {
+  const { data, error } = await supabase
+    .from("workout_plans")
+    .select("*")
+    .is("deleted_at", null)
+    .order("weekday")
+    .order("sort_order");
+  if (error) throw error;
+  return data;
+}
+
+export async function createWorkoutPlan(input: WorkoutPlanInput, sortOrder: number) {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("not_authenticated");
+  const { error } = await supabase.from("workout_plans").insert({
+    ...input,
+    exercises: input.exercises as unknown as Database["public"]["Tables"]["workout_plans"]["Insert"]["exercises"],
+    user_id: auth.user.id,
+    sort_order: sortOrder,
+  });
+  if (error) throw error;
+}
+
+export async function updateWorkoutPlan(id: string, input: WorkoutPlanInput) {
+  const { error } = await supabase.from("workout_plans").update({
+    ...input,
+    exercises: input.exercises as unknown as Database["public"]["Tables"]["workout_plans"]["Update"]["exercises"],
+  }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteWorkoutPlan(id: string) {
+  const { error } = await supabase
+    .from("workout_plans")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id);
   if (error) throw error;
