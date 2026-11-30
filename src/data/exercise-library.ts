@@ -115,18 +115,9 @@ export function translateExerciseText(value: string): string {
     .sort(([a], [b]) => b.length - a.length);
   let translatedText = value;
   for (const [source, target] of phrases) {
-    translatedText = translatedText.replace(new RegExp(source.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\export function translateExerciseText(value: string): string {
-  return value.replace(/[^\\s]+/g, (word) => {
-    const key = word.toLocaleLowerCase("es");
-    const translated = PT_TERMS[key];
-    if (!translated) return word;
-    if (word === word.toUpperCase()) return translated.toLocaleUpperCase("pt-BR");
-    if (word[0] === word[0].toUpperCase()) return translated[0].toLocaleUpperCase("pt-BR") + translated.slice(1);
-    return translated;
-  });
-}"), "gi"), target);
+    translatedText = translatedText.replace(new RegExp(source, "gi"), target);
   }
-  return translatedText.replace(/\\p{L}+/gu, (word) => {
+  return translatedText.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, (word) => {
     const translated = PT_TERMS[word.toLocaleLowerCase("es")];
     if (!translated) return word;
     if (word === word.toLocaleUpperCase("es")) return translated.toLocaleUpperCase("pt-BR");
