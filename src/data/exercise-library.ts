@@ -15,7 +15,7 @@ export const EXERCISE_CATALOG: ExerciseCatalogItem[] = [
   { name: "Afundo", aliases: ["passada", "lunge"], instructions: "Dê um passo confortável à frente e flexione os joelhos sem perder o equilíbrio. Alterne os lados.", searchTerms: ["lunge"] },
   { name: "Ponte de glúteos", aliases: ["elevacao pelvica", "glute bridge", "hip bridge"], instructions: "Deitado, apoie os pés no chão e eleve o quadril sem arquear excessivamente a lombar.", searchTerms: ["glute bridge"] },
   { name: "Elevação de panturrilha", aliases: ["panturrilha", "calf raise"], instructions: "Eleve os calcanhares de forma controlada e retorne lentamente.", searchTerms: ["calf raise"] },
-  { name: "Flexão de braços", aliases: ["flexao", "flexoes", "flexoes de bracos", "push up", "push-up", "pushups"], instructions: "Mantenha o corpo alinhado e adapte o apoio dos joelhos ou das mãos à sua capacidade.", searchTerms: ["push up"] },
+  { name: "Flexão de braços", aliases: ["flexao", "flexoes", "flexoes de bracos", "push up", "push-up", "pushups"], instructions: "Mantenha o corpo alinhado e adapte o apoio dos joelhos ou das mãos à sua capacidade.", searchTerms: ["push up", "push-up", "pushup", "press up", "flexion de bracos"] },
   { name: "Supino com halteres", aliases: ["supino", "dumbbell bench press"], instructions: "Deite com apoio estável, mantenha os punhos alinhados e movimente os halteres sem pressa.", searchTerms: ["dumbbell bench press", "bench press"] },
   { name: "Remada unilateral", aliases: ["one arm row", "single arm row"], instructions: "Apoie uma mão em superfície estável e puxe o peso em direção ao quadril, sem girar o tronco.", searchTerms: ["one arm dumbbell row"] },
   { name: "Puxada alta", aliases: ["pulldown", "lat pulldown"], instructions: "Puxe a barra em direção à parte superior do peito, mantendo o tronco estável.", searchTerms: ["lat pulldown"] },
@@ -46,9 +46,9 @@ export const EXERCISE_CATALOG: ExerciseCatalogItem[] = [
   { name: "Elevação frontal", aliases: ["front raise"], instructions: "Eleve os braços à frente até uma altura confortável, sem balançar o corpo.", searchTerms: ["front raise"] },
   { name: "Remada baixa", aliases: ["seated cable row"], instructions: "Puxe em direção ao abdômen mantendo o peito aberto e os ombros longe das orelhas.", searchTerms: ["seated cable row"] },
   { name: "Supino inclinado", aliases: ["incline bench press"], instructions: "Use banco inclinado estável e faça o movimento com amplitude confortável e controlada.", searchTerms: ["incline bench press"] },
-  { name: "Flexão inclinada", aliases: ["incline push up", "flexao inclinada opcional", "flexoes inclinadas", "incline pushup"], instructions: "Apoie as mãos em uma superfície firme e elevada e mantenha o corpo alinhado ao flexionar os braços.", searchTerms: ["incline push up"] },
-  { name: "Chest press com elástico", aliases: ["chest press elastico", "supino com elastico", "pressao de peito com faixa", "band chest press", "resistance band chest press"], instructions: "Passe a faixa por trás das costas ou use um ponto de ancoragem firme. Empurre as mãos à frente com controle e retorne devagar.", searchTerms: ["band chest press", "resistance band chest press"] },
-  { name: "Tríceps com elástico", aliases: ["triceps elastico", "extensao de triceps com faixa", "band triceps extension", "triceps pushdown with band"], instructions: "Prenda a faixa em um ponto estável acima da altura dos ombros. Mantenha os cotovelos próximos ao corpo e estenda os braços sem balançar.", searchTerms: ["band triceps pushdown", "band triceps extension", "resistance band triceps extension"] },
+  { name: "Flexão inclinada", aliases: ["incline push up", "flexao inclinada opcional", "flexoes inclinadas", "incline pushup"], instructions: "Apoie as mãos em uma superfície firme e elevada e mantenha o corpo alinhado ao flexionar os braços.", searchTerms: ["incline push up", "incline pushup", "inclined push up", "push up incline"] },
+  { name: "Chest press com elástico", aliases: ["chest press elastico", "supino com elastico", "pressao de peito com faixa", "band chest press", "resistance band chest press"], instructions: "Passe a faixa por trás das costas ou use um ponto de ancoragem firme. Empurre as mãos à frente com controle e retorne devagar.", searchTerms: ["band chest press", "resistance band chest press", "chest press band", "elastic chest press", "standing band chest press", "supino com faixa elastica"] },
+  { name: "Tríceps com elástico", aliases: ["triceps elastico", "extensao de triceps com faixa", "band triceps extension", "triceps pushdown with band"], instructions: "Prenda a faixa em um ponto estável acima da altura dos ombros. Mantenha os cotovelos próximos ao corpo e estenda os braços sem balançar.", searchTerms: ["band triceps pushdown", "band triceps extension", "resistance band triceps extension", "triceps pushdown", "tricep pushdown", "triceps with band", "triceps com faixa elastica"] },
 ];
 
 export function normalizeExerciseName(value: string) {
@@ -80,11 +80,12 @@ export async function fetchPublicExerciseMedia(): Promise<PublicExerciseMedia[]>
   type ApiTranslation = { language?: number; name?: string; description?: string };
   type ApiExercise = { name?: string; description?: string; translations?: ApiTranslation[]; images?: ApiImage[] };
   type ApiPage = { next?: string | null; results?: ApiExercise[] };
-  let nextUrl: string | null = "https://wger.de/api/v2/exerciseinfo/?limit=200&language=2";
+  let nextUrl: string | null = "https://wger.de/api/v2/exerciseinfo/?limit=100&language=2";
   const collected: PublicExerciseMedia[] = [];
   let pages = 0;
+  const seen = new Set<string>();
 
-  while (nextUrl && pages < 5) {
+  while (nextUrl && pages < 12) {
     const response: Response = await fetch(nextUrl, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("exercise_library_unavailable");
     const payload: ApiPage = await response.json();
@@ -94,11 +95,14 @@ export async function fetchPublicExerciseMedia(): Promise<PublicExerciseMedia[]>
       const description = item.description || translation?.description;
       const image = item.images?.find((entry) => entry.image || entry.image_url);
       const imageUrl = image?.image || image?.image_url;
-      if (name && imageUrl) collected.push({
+      if (name && imageUrl && !seen.has(imageUrl)) {
+        seen.add(imageUrl);
+        collected.push({
         name,
         imageUrl,
         description: description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
-      });
+        });
+      }
     }
     nextUrl = payload.next ?? null;
     pages += 1;
