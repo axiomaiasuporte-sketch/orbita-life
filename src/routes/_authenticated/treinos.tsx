@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Clock3, Dumbbell, ImagePlus, Pause, Pencil, Play, Plus, RotateCcw, Save, SkipForward, Trash2, Video, X } from "lucide-react";
+import { Activity, Clock3, Dumbbell, ImagePlus, Pause, Pencil, Play, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/AppShell";
 import { EmptyState } from "@/components/app/EmptyState";
@@ -65,8 +65,7 @@ function WorkoutsPage() {
   function editExercise(index: number) { setExercise({ ...emptyExercise(), ...draft.exercises[index] }); setEditingExercise(index); }
   function removeExercise(index: number) { setDraft((current) => ({ ...current, exercises: current.exercises.filter((_, i) => i !== index) })); if (editingExercise === index) { setExercise(emptyExercise()); setEditingExercise(null); } }
 
-  async function savePlan(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function savePlan() {
     if (!draft.title.trim()) { toast.error("Dê um nome para o treino."); return; }
     setSaving(true);
     try {
@@ -141,7 +140,7 @@ function WorkoutsPage() {
 
           <section className="surface-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2"><div><h2 className="font-semibold">{editingId ? "Editar treino" : "Criar treino"}</h2><p className="mt-1 text-xs text-muted-foreground">Monte sua sequência de exercícios.</p></div>{editingId ? <Button size="icon" variant="ghost" onClick={resetForm} aria-label="Cancelar edição"><X className="size-4" /></Button> : null}</div>
-            <form className="mt-4 space-y-3" onSubmit={savePlan}>
+            <div className="mt-4 space-y-3">
               <label className="block space-y-1.5 text-sm"><span className="font-medium">Nome</span><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Treino de segunda" maxLength={120} required /></label>
               <div className="grid grid-cols-2 gap-2"><label className="space-y-1.5 text-sm"><span className="font-medium">Dia</span><select className={control} value={draft.weekday} onChange={(e) => setDraft({ ...draft, weekday: Number(e.target.value) })}>{DAYS.map((day, i) => <option key={day} value={i}>{day}</option>)}</select></label><label className="space-y-1.5 text-sm"><span className="font-medium">Tipo</span><select className={control} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>{KINDS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
               <label className="block space-y-1.5 text-sm"><span className="font-medium">Horário (opcional)</span><Input type="time" value={draft.at_time ?? ""} onChange={(e) => setDraft({ ...draft, at_time: e.target.value })} /></label>
@@ -158,8 +157,8 @@ function WorkoutsPage() {
                   <div className="flex gap-2"><Button type="submit" size="sm" className="flex-1"><Plus className="mr-1 size-3.5" /> {editingExercise === null ? "Adicionar" : "Atualizar exercício"}</Button>{editingExercise !== null ? <Button type="button" size="sm" variant="outline" onClick={() => { setExercise(emptyExercise()); setEditingExercise(null); }}>Cancelar</Button> : null}</div>
                 </form>
               </div>
-              <Button type="submit" className="w-full" disabled={saving}>{saving ? "Salvando..." : <><Save className="mr-2 size-4" /> {editingId ? "Salvar treino" : "Criar treino"}</>}</Button>
-            </form>
+              <Button type="button" className="w-full" disabled={saving} onClick={() => void savePlan()}>{saving ? "Salvando..." : <><Save className="mr-2 size-4" /> {editingId ? "Salvar treino" : "Criar treino"}</>}</Button>
+            </div>
           </section>
         </div>
       </div>
