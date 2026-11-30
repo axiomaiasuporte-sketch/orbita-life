@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Dumbbell, Home, LogOut, Settings, Sparkles } from "lucide-react";
+import { CalendarDays, Dumbbell, Home, LogOut, Settings, Sparkles, NotebookPen } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/services/auth";
@@ -11,6 +11,7 @@ const NAV = [
   { to: "/inicio", label: t.nav.home, icon: Home },
   { to: "/rotina", label: "Minha rotina", icon: CalendarDays },
   { to: "/treinos", label: "Treinos", icon: Dumbbell },
+  { to: "/anotacoes", label: "Anotações e diário", icon: NotebookPen },
   { to: "/assistente", label: "Personalizar espaço", icon: Sparkles },
   { to: "/configuracoes", label: t.nav.settings, icon: Settings },
 ] as const;
