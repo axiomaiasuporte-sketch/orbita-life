@@ -24,3 +24,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Exercise data attribution
+
+The workout exercise catalog and its illustrations are provided by [Exercise data by RepDB (repdb.co)](https://repdb.co), under the RepDB Free Tier License. Used inside the Órbita Life application with attribution.
