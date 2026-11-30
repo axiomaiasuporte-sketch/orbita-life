@@ -97,10 +97,26 @@ export function searchExerciseCatalog(items: ExerciseCatalogItem[], query: strin
 
 const EXERCISE_ALIASES: Record<string, string[]> = {
   "agachamento": ["bodyweight-squat", "squat"],
+  "agachamento livre": ["bodyweight-squat", "squat"],
   "ponte de gluteos": ["glute-bridge", "hip-bridge", "bridge"],
+  "elevacao pelvica": ["glute-bridge", "hip-bridge", "bridge"],
   "afundo": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge"],
   "afundo ou sentar e levantar": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge", "sit-to-stand"],
   "sentar e levantar": ["sit-to-stand", "chair-squat", "box-squat"],
+  "flexao": ["push-up", "pushup", "push-up"],
+  "flexao de braco": ["push-up", "pushup"],
+  "flexao inclinada": ["incline-push-up", "incline-pushup", "push-up"],
+  "flexao diamante": ["diamond-push-up", "diamond-pushup", "push-up"],
+  "barra fixa": ["pull-up", "pullup", "chin-up"],
+  "puxada": ["lat-pulldown", "pulldown", "pull-down"],
+  "remada": ["row", "bent-over-row", "seated-row"],
+  "prancha": ["plank"],
+  "abdominal": ["crunch", "sit-up", "abdominal"],
+  "abdominal bicicleta": ["bicycle-crunch", "bicycle"],
+  "polichinelo": ["jumping-jack", "jumpingjack"],
+  "burpee": ["burpee"],
+  "corrida": ["running", "run"],
+  "panturrilha": ["calf-raise", "calf"],
   "bird dog": ["bird-dog"],
 };
 
