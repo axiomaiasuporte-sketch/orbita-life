@@ -25,6 +25,11 @@ const patterns: Record<string, Pattern> = {
   raise: { label:"Elevar os braços", direction:"up", start:upright, end:{...upright,elbow:[53,28],hand:[43,17],otherElbow:[107,28],otherHand:[117,17]} },
   stretch: { label:"Movimento suave e controlado", direction:"side", start:upright, end:{...upright,elbow:[43,35],hand:[28,27],otherElbow:[117,35],otherHand:[132,27]} },
   cardio: { label:"Movimento alternado", direction:"up", start:upright, end:{...upright,knee:[60,83],foot:[49,97],otherKnee:[93,99],otherFoot:[95,119]} },
+  core: { label:"Elevar levemente o tronco", direction:"up", start:{head:[34,68],neck:[45,72],shoulder:[54,77],elbow:[45,91],hand:[39,101],hip:[91,91],knee:[116,92],foot:[136,105],otherElbow:[62,91],otherHand:[69,101],otherKnee:[116,92],otherFoot:[136,105]}, end:{head:[43,44],neck:[52,53],shoulder:[61,61],elbow:[49,79],hand:[43,91],hip:[91,91],knee:[116,92],foot:[136,105],otherElbow:[67,79],otherHand:[74,91],otherKnee:[116,92],otherFoot:[136,105]} },
+  quadruped: { label:"Estender braço e perna opostos", direction:"side", start:{head:[48,38],neck:[58,46],shoulder:[67,53],elbow:[55,78],hand:[54,99],hip:[98,61],knee:[110,82],foot:[113,101],otherElbow:[82,78],otherHand:[82,99],otherKnee:[124,82],otherFoot:[126,101]}, end:{head:[48,38],neck:[58,46],shoulder:[67,53],elbow:[32,44],hand:[14,35],hip:[98,61],knee:[119,46],foot:[139,36],otherElbow:[82,78],otherHand:[82,99],otherKnee:[124,82],otherFoot:[126,101]} },
+  leg: { label:"Estender e flexionar o joelho", direction:"up", start:{head:[80,18],neck:[80,29],shoulder:[80,39],elbow:[62,52],hand:[56,67],hip:[80,75],knee:[65,98],foot:[54,109],otherElbow:[98,52],otherHand:[104,67],otherKnee:[95,98],otherFoot:[105,109]}, end:{head:[80,18],neck:[80,29],shoulder:[80,39],elbow:[62,52],hand:[56,67],hip:[80,75],knee:[51,88],foot:[35,88],otherElbow:[98,52],otherHand:[104,67],otherKnee:[95,98],otherFoot:[105,109]} },
+  hip: { label:"Abrir e fechar a perna", direction:"side", start:upright, end:{...upright,knee:[48,91],foot:[31,110]} },
+
 };
 
 function getPattern(name: string): Pattern {
@@ -41,10 +46,15 @@ function getPattern(name: string): Pattern {
   if (/prancha|plank/.test(n)) return patterns.plank;
   if (/afundo|lunge|passada/.test(n)) return patterns.lunge;
   if (/ponte|glute bridge|elevacao pelvica/.test(n)) return patterns.bridge;
+  if (/abdominal|crunch|dead bug/.test(n)) return patterns.core;
+  if (/bird dog|passaro cao/.test(n)) return patterns.quadruped;
+  if (/cadeira extensora|mesa flexora|leg extension|leg curl|hamstring curl/.test(n)) return patterns.leg;
+  if (/abducao|adducao|hip abduction|hip adduction/.test(n)) return patterns.hip;
   if (/polichinelo|jumping jack/.test(n)) return patterns.jumping;
   if (/elevacao lateral|elevacao frontal|raise|panturrilha|calf/.test(n)) return patterns.raise;
-  if (/terra|stiff|good morning|bird dog|superman/.test(n)) return patterns.hinge;
-  if (/caminhada|corrida|jogging|running|step up/.test(n)) return patterns.cardio;
+  if (/terra|stiff|good morning|superman/.test(n)) return patterns.hinge;
+  if (/step up|subida no banco/.test(n)) return patterns.lunge;
+  if (/caminhada|corrida|jogging|running/.test(n)) return patterns.cardio;
   if (/alongamento|mobilidade|gato vaca|cat cow/.test(n)) return patterns.stretch;
   if (/abdominal|crunch|dead bug/.test(n)) return patterns.bridge;
   return patterns.stretch;
