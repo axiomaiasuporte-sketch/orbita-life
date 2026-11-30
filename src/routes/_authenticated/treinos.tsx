@@ -58,7 +58,6 @@ function WorkoutsPage() {
     return () => window.clearInterval(id);
   }, [running, timerEndAt]);
 
-  const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? null;
   const sortedPlans = useMemo(() => [...plans].sort((a, b) => a.weekday - b.weekday || a.sort_order - b.sort_order), [plans]);
 
   function resetForm() { setEditingId(null); setDraft(emptyDraft()); setExercise(emptyExercise()); setEditingExercise(null); }
@@ -68,8 +67,7 @@ function WorkoutsPage() {
     setExercise(emptyExercise()); setEditingExercise(null);
   }
   function findExerciseMedia(name: string) {
-    const normalized = normalizeExerciseName(name);
-    const item = EXERCISE_CATALOG.find((entry) => [entry.name, ...entry.aliases].some((alias) => normalizeExerciseName(alias) === normalized));
+    const item = EXERCISE_CATALOG.find((entry) => [entry.name, ...entry.aliases].some((alias) => normalizeExerciseName(alias) === normalizeExerciseName(name)));
     const terms = item?.searchTerms ?? [name];
     return publicMedia.find((media) => terms.some((term) => normalizeExerciseName(term).split(" ").filter(Boolean).every((word) => normalizeExerciseName(media.name).includes(word))))?.imageUrl;
   }
