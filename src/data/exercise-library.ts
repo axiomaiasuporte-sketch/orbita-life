@@ -96,10 +96,10 @@ export function searchExerciseCatalog(items: ExerciseCatalogItem[], query: strin
 }
 
 const EXERCISE_ALIASES: Record<string, string[]> = {
-  "agachamento": ["squat", "bodyweight-squat", "air-squat"],
+  "agachamento": ["bodyweight-squat", "squat"],
   "ponte de gluteos": ["glute-bridge", "hip-bridge", "bridge"],
-  "afundo": ["forward-lunge", "bodyweight-lunge", "reverse-lunge", "lunge"],
-  "afundo ou sentar e levantar": ["forward-lunge", "bodyweight-lunge", "reverse-lunge", "lunge", "sit-to-stand"],
+  "afundo": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge"],
+  "afundo ou sentar e levantar": ["lunge", "bodyweight-reverse-lunge", "forward-lunge", "reverse-lunge", "sit-to-stand"],
   "sentar e levantar": ["sit-to-stand", "chair-squat", "box-squat"],
   "bird dog": ["bird-dog"],
 };
