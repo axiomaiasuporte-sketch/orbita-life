@@ -36,12 +36,13 @@ function WorkoutsPage() {
 
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => setSeconds((value) => {
-      if (value <= 1) { window.clearInterval(id); setRunning(false); return 0; }
-      return value - 1;
-    }), 1000);
+    const id = window.setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(id);
   }, [running]);
+
+  useEffect(() => {
+    if (seconds === 0) setRunning(false);
+  }, [seconds]);
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? null;
   const sortedPlans = useMemo(() => [...plans].sort((a, b) => a.weekday - b.weekday || a.sort_order - b.sort_order), [plans]);
