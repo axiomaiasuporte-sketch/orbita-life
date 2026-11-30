@@ -159,6 +159,7 @@ export interface FileRouteTypes {
     | '/rotina'
     | '/treinos'
     | '/anotacoes'
+    | '/estudos'
   id:
     | '__root__'
     | '/'
