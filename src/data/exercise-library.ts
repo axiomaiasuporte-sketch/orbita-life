@@ -37,7 +37,7 @@ type RepDbExercise = {
 type RepDbResponse = { count?: number; exercises?: RepDbExercise[] };
 
 const DATA_URL = "https://exercise-dataset.com/exercises.json";
-const IMAGE_BASE = "https://exercise-dataset.com/";
+const IMAGE_BASE = "https://raw.githubusercontent.com/RepDB/exercise-dataset/main/";
 
 function imageUrl(path?: string) {
   return path ? new URL(path.replace(/^\//, ""), IMAGE_BASE).toString() : undefined;
