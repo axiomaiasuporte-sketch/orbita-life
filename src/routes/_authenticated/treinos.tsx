@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createWorkoutPlan, deleteWorkoutPlan, fetchWorkoutPlans, updateWorkoutPlan, type WorkoutExercise, type WorkoutPlanInput } from "@/services/routine";
 import { EXERCISE_CATALOG, fetchPublicExerciseMedia, normalizeExerciseName, searchExerciseCatalog, type PublicExerciseMedia } from "@/data/exercise-library";
+import { ExerciseDemo } from "@/components/app/ExerciseDemo";
 
 export const Route = createFileRoute("/_authenticated/treinos")({
   head: () => ({ meta: [{ title: "Treinos — Órbita" }, { name: "robots", content: "noindex" }] }),
@@ -21,26 +22,6 @@ const control = "h-11 w-full rounded-lg border border-border bg-background px-3 
 type Draft = WorkoutPlanInput;
 const emptyDraft = (): Draft => ({ title: "", weekday: 1, kind: "forca", at_time: "18:00", exercises: [] });
 const emptyExercise = (): WorkoutExercise => ({ name: "", sets: 3, reps: 10, durationSeconds: 30, restSeconds: 60, instructions: "", mediaUrl: "" });
-
-function ExerciseMedia({ src, alt }: { src?: string | null; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  const isVideo = Boolean(src && /\.(mp4|webm|ogg)(\?.*)?$/i.test(src));
-  return (
-    <div className="mt-3 flex min-h-40 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700">
-      {!src || failed ? (
-        <div className="flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-lg bg-slate-50 px-4 text-center text-xs text-slate-500">
-          <ImagePlus className="size-6" />
-          <span>Demonstração visual indisponível para este exercício.</span>
-        </div>
-      ) : isVideo ? (
-        <video src={src} aria-label={alt} controls playsInline preload="metadata" onError={() => setFailed(true)} className="max-h-64 w-full rounded-lg bg-white object-contain" />
-      ) : (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className="max-h-64 w-full rounded-lg bg-white object-contain p-1 [mix-blend-mode:multiply]" />
-      )}
-    </div>
-  );
-}
 
 function WorkoutsPage() {
   const qc = useQueryClient();
@@ -186,7 +167,7 @@ function WorkoutsPage() {
                     {selectedPlanId === plan.id ? <div className="mt-4 space-y-3 border-t border-border pt-4">{list.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum exercício cadastrado.</p> : list.map((ex, index) => <div key={index} className="rounded-lg border border-border bg-background/70 p-3">
                       <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium">{index + 1}. {ex.name} {ex.optional ? <span className="text-xs text-muted-foreground">(opcional)</span> : null}</p><p className="mt-1 text-xs text-muted-foreground">{ex.sets ?? 3} séries · {ex.reps ? ex.reps + " repetições" : (ex.durationSeconds ?? 30) + " s"} · pausa {ex.restSeconds ?? 60} s</p></div>{ex.durationSeconds ? <Button size="sm" variant="outline" onClick={() => startTimer(ex.durationSeconds ?? 30, ex.name)}> <Play className="mr-1 size-3" /> Iniciar</Button> : null}</div>
                       {ex.instructions ? <p className="mt-2 whitespace-pre-line text-xs text-muted-foreground">{ex.instructions}</p> : null}
-                      <ExerciseMedia src={ex.mediaUrl || findExerciseMedia(ex.name)} alt={"Demonstração de " + ex.name} />
+                      <ExerciseDemo name={ex.name} />
                       <Button type="button" size="sm" variant="ghost" className="mt-2" onClick={() => startTimer(ex.restSeconds ?? 60, "Pausa")}> <Clock3 className="mr-1 size-3" /> Iniciar pausa</Button>
                     </div>)}</div> : null}
                   </div>
@@ -220,7 +201,7 @@ function WorkoutsPage() {
                 <form className="space-y-3" onSubmit={saveExercise}>
                   <label className="block space-y-1 text-xs"><span>Nome do exercício</span><Input value={exercise.name} onChange={(e) => setExercise({ ...exercise, name: e.target.value })} placeholder="Digite para buscar no catálogo..." maxLength={100} required /></label>{exercise.name.trim() ? <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-border bg-background p-2">{searchExerciseCatalog(exercise.name, publicMedia).map((item) => <button type="button" key={item.name} onClick={() => chooseCatalogExercise(item.name)} className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-xs hover:bg-accent"><span>{item.name}</span><span className="text-muted-foreground">Selecionar</span></button>)}{searchExerciseCatalog(exercise.name).length === 0 ? <p className="px-2 py-2 text-xs text-muted-foreground">Nenhum resultado no catálogo. Você pode cadastrar o nome manualmente.</p> : null}</div> : null}
                   <div className="grid grid-cols-2 gap-2"><label className="space-y-1 text-xs"><span>Séries</span><Input type="number" min="1" max="20" value={exercise.sets ?? 3} onChange={(e) => setExercise({ ...exercise, sets: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Repetições</span><Input type="number" min="1" max="200" value={exercise.reps ?? 10} onChange={(e) => setExercise({ ...exercise, reps: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Duração (segundos)</span><Input type="number" min="1" max="3600" value={exercise.durationSeconds ?? 30} onChange={(e) => setExercise({ ...exercise, durationSeconds: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Pausa (segundos)</span><Input type="number" min="0" max="1800" value={exercise.restSeconds ?? 60} onChange={(e) => setExercise({ ...exercise, restSeconds: Number(e.target.value) })} /></label></div>
-                  <label className="block space-y-1 text-xs"><span>Orientações</span><textarea className="min-h-16 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={exercise.instructions ?? ""} onChange={(e) => setExercise({ ...exercise, instructions: e.target.value })} placeholder="Anotações sobre a execução..." maxLength={1000} /></label>{findExerciseMedia(exercise.name) ? <ExerciseMedia src={findExerciseMedia(exercise.name)} alt={"Demonstração de " + exercise.name} /> : null}
+                  <label className="block space-y-1 text-xs"><span>Orientações</span><textarea className="min-h-16 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={exercise.instructions ?? ""} onChange={(e) => setExercise({ ...exercise, instructions: e.target.value })} placeholder="Anotações sobre a execução..." maxLength={1000} /></label>{exercise.name.trim() ? <ExerciseDemo name={exercise.name} /> : null}
                   <label className="block space-y-1 text-xs"><span className="flex items-center gap-1"><ImagePlus className="size-3.5" /> Link de GIF, imagem ou vídeo (opcional)</span><Input type="url" value={exercise.mediaUrl ?? ""} onChange={(e) => setExercise({ ...exercise, mediaUrl: e.target.value })} placeholder="https://..." /></label>
                   <p className="text-[11px] text-muted-foreground">Use um link direto e confiável. O Órbita não hospeda esse arquivo.</p>
                   <div className="flex gap-2"><Button type="submit" size="sm" className="flex-1"><Plus className="mr-1 size-3.5" /> {editingExercise === null ? "Adicionar" : "Atualizar exercício"}</Button>{editingExercise !== null ? <Button type="button" size="sm" variant="outline" onClick={() => { setExercise(emptyExercise()); setEditingExercise(null); }}>Cancelar</Button> : null}</div>
