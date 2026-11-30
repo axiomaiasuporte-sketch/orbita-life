@@ -92,7 +92,7 @@ export function searchExerciseCatalog(items: ExerciseCatalogItem[], query: strin
     normalizeExerciseName(item.description).includes(normalized) ||
     normalizeExerciseName(item.equipment).includes(normalized) ||
     item.primaryMuscles.some((muscle) => normalizeExerciseName(muscle.replace(/_/g, " ")).includes(normalized))
-  ).slice(0, 30);
+  );
 }
 
 const EXERCISE_ALIASES: Record<string, string[]> = {
