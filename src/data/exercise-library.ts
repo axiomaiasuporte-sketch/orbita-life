@@ -1,6 +1,8 @@
 export type ExerciseCatalogItem = {
   id: string;
   name: string;
+  nameEnglish: string;
+  nameSpanish: string;
   description: string;
   instructions: string[];
   tips: string[];
@@ -48,6 +50,8 @@ function toCatalogItem(item: RepDbExercise): ExerciseCatalogItem {
   return {
     id: item.id,
     name: item.name_es || item.name_en || item.id,
+    nameEnglish: item.name_en || item.id,
+    nameSpanish: item.name_es || item.name_en || item.id,
     description: item.description_es || item.description_en || "",
     instructions: item.instructions_es?.length ? item.instructions_es : (item.instructions_en || []),
     tips: item.tips_es?.length ? item.tips_es : (item.tips_en || []),
@@ -87,4 +91,37 @@ export function searchExerciseCatalog(items: ExerciseCatalogItem[], query: strin
     normalizeExerciseName(item.equipment).includes(normalized) ||
     item.primaryMuscles.some((muscle) => normalizeExerciseName(muscle.replace(/_/g, " ")).includes(normalized))
   ).slice(0, 30);
+}
+
+const EXERCISE_ALIASES: Record<string, string[]> = {
+  "agachamento": ["squat", "bodyweight-squat", "air-squat"],
+  "ponte de gluteos": ["glute-bridge", "hip-bridge", "bridge"],
+  "afundo": ["forward-lunge", "bodyweight-lunge", "reverse-lunge", "lunge"],
+  "afundo ou sentar e levantar": ["forward-lunge", "bodyweight-lunge", "reverse-lunge", "lunge", "sit-to-stand"],
+  "sentar e levantar": ["sit-to-stand", "chair-squat", "box-squat"],
+  "bird dog": ["bird-dog"],
+};
+
+export function findCatalogExercise(items: ExerciseCatalogItem[], exerciseName: string) {
+  const normalized = normalizeExerciseName(exerciseName);
+  const exact = items.find((item) =>
+    [item.name, item.nameEnglish, item.nameSpanish, item.id.replace(/-/g, " ")]
+      .some((value) => normalizeExerciseName(value) === normalized)
+  );
+  if (exact) return exact;
+
+  const aliases = EXERCISE_ALIASES[normalized] || [];
+  for (const alias of aliases) {
+    const found = items.find((item) => item.id === alias);
+    if (found) return found;
+  }
+
+  const tokens = normalized.split(" ").filter((token) => token.length > 2);
+  if (tokens.length) {
+    return items.find((item) => {
+      const searchable = normalizeExerciseName([item.id, item.name, item.nameEnglish, item.nameSpanish].join(" "));
+      return tokens.every((token) => searchable.includes(token));
+    });
+  }
+  return undefined;
 }
