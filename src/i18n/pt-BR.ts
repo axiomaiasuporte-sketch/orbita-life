@@ -191,6 +191,7 @@ export const ptBR = {
     finish: "Concluir configuração",
     saveError: "Não foi possível salvar seu progresso. Tente novamente.",
     finishError: "Não foi possível concluir a configuração. Seus dados continuam disponíveis para tentar novamente.",
+    },
   categories: {
     pessoal: "Pessoal",
     casa: "Casa",
