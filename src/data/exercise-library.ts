@@ -117,7 +117,7 @@ const EXERCISE_ALIASES: Record<string, string[]> = {
   "barra fixa": ["pull-up", "pullup", "chin-up"],
   "puxada": ["lat-pulldown", "pulldown", "pull-down"],
   "remada": ["row", "bent-over-row", "seated-row", "band-row"],
-  "remada com elastico": ["band-row", "resistance-band-row", "seated-band-row"],
+  "remada com elastico": ["banded-standing-row", "band-row", "resistance-band-row", "seated-band-row"],
   "remada elastica": ["band-row", "resistance-band-row", "seated-band-row"],
   "rosca biceps": ["bicep-curl", "band-bicep-curl", "resistance-band-bicep-curl"],
   "rosca de biceps": ["bicep-curl", "band-bicep-curl", "resistance-band-bicep-curl"],
