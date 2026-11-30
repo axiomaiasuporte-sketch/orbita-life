@@ -15,6 +15,20 @@
       "when": 1796006332291,
       "tag": "0001_account_cleanup_and_atomic_login",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796006740052,
+      "tag": "0002_restrict_internal_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796006792382,
+      "tag": "0003_personalized_onboarding",
+      "breakpoints": true
     }
   ]
 }

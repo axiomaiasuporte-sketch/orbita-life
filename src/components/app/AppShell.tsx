@@ -17,8 +17,8 @@ export function useSignOut() {
   const navigate = useNavigate();
   return async (scope: "local" | "global" = "local") => {
     await queryClient.cancelQueries();
-    await signOut(scope);
     queryClient.clear();
+    await signOut(scope);
     navigate({ to: "/auth", replace: true });
   };
 }

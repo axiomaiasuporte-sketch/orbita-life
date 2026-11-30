@@ -12,8 +12,6 @@ type UsernameSignInResult =
   | { ok: true; accessToken: string; refreshToken: string }
   | { ok: false; error: "invalid" | "rate_limited" | "email_not_confirmed" };
 
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000;
 const MIN_RESPONSE_MS = 700;
 
 async function sha256(value: string) {
@@ -42,19 +40,11 @@ export const signInWithUsername = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const keyHash = await sha256(`username:${data.username}`);
-    const since = new Date(Date.now() - WINDOW_MS).toISOString();
+    const { data: allowed, error: limitError } = await supabaseAdmin.rpc("consume_login_attempt", { p_key_hash: keyHash });
+    if (limitError) return settle({ ok: false, error: "invalid" });
+    if (!allowed) return settle({ ok: false, error: "rate_limited" });
 
-    const { count } = await supabaseAdmin
-      .from("login_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("key_hash", keyHash)
-      .gte("attempted_at", since);
-    if ((count ?? 0) >= MAX_ATTEMPTS) return settle({ ok: false, error: "rate_limited" });
-
-    const fail = async () => {
-      await supabaseAdmin.from("login_attempts").insert({ key_hash: keyHash });
-      return settle({ ok: false as const, error: "invalid" as const });
-    };
+    const fail = () => settle({ ok: false as const, error: "invalid" as const });
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
@@ -82,7 +72,6 @@ export const signInWithUsername = createServerFn({ method: "POST" })
 
     const { data: signIn, error } = await authClient.auth.signInWithPassword({ email, password: data.password });
     if (error || !signIn.session) {
-      if (error?.code === "email_not_confirmed") return settle({ ok: false, error: "email_not_confirmed" });
       return fail();
     }
 

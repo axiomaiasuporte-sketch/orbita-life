@@ -43,6 +43,88 @@ export type Database = {
           },
         ]
       }
+      categories: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals: {
+        Row: {
+          category: string
+          created_at: string
+          deadline: string | null
+          deleted_at: string | null
+          description: string
+          id: string
+          milestones: Json
+          progress: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          deadline?: string | null
+          deleted_at?: string | null
+          description?: string
+          id?: string
+          milestones?: Json
+          progress?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deadline?: string | null
+          deleted_at?: string | null
+          description?: string
+          id?: string
+          milestones?: Json
+          progress?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       login_attempts: {
         Row: {
           attempted_at: string
@@ -562,6 +644,7 @@ export type Database = {
         Returns: undefined
       }
       consume_login_attempt: { Args: { p_key_hash: string }; Returns: boolean }
+      finish_onboarding: { Args: { p_data: Json }; Returns: undefined }
       maybe_apply_owner_template: {
         Args: { p_confirmed: string; p_email: string; p_user: string }
         Returns: undefined

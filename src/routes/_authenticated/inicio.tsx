@@ -67,9 +67,10 @@ function HomePage() {
   const { current, next, sorted } = useMemo(() => locateBlocks(day.blocks, zoned.minutes), [day.blocks, zoned.minutes]);
 
   const dayProgress = useMemo(() => {
-    if (sorted.length === 0) return 0;
-    const first = timeToMinutes(sorted[0]!.start_time);
-    const last = sorted.at(-1)!;
+    const firstBlock = sorted[0];
+    const last = sorted.at(-1);
+    if (!firstBlock || !last) return 0;
+    const first = timeToMinutes(firstBlock.start_time);
     const end = last.end_time ? timeToMinutes(last.end_time) : timeToMinutes(last.start_time);
     if (end <= first) return 0;
     return Math.round(Math.max(0, Math.min(1, (zoned.minutes - first) / (end - first))) * 100);

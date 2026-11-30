@@ -46,9 +46,11 @@ export function locateBlocks<T extends TimedBlock>(blocks: T[], nowMinutes: numb
   let current: T | null = null;
   let next: T | null = null;
   for (let i = 0; i < sorted.length; i++) {
-    const b = sorted[i]!;
+    const b = sorted[i];
+    if (!b) continue;
     const start = timeToMinutes(b.start_time);
-    const end = b.end_time ? timeToMinutes(b.end_time) : sorted[i + 1] ? timeToMinutes(sorted[i + 1]!.start_time) : 24 * 60;
+    const following = sorted[i + 1];
+    const end = b.end_time ? timeToMinutes(b.end_time) : following ? timeToMinutes(following.start_time) : 24 * 60;
     if (start <= nowMinutes && nowMinutes < end) current = b;
     if (start > nowMinutes && !next) next = b;
   }
