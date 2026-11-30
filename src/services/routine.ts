@@ -78,6 +78,16 @@ export type WorkoutExercise = {
   restSeconds?: number;
   instructions?: string;
   mediaUrl?: string;
+  catalogId?: string;
+  imageStart?: string;
+  imagePeak?: string;
+  imageMain?: string;
+  description?: string;
+  tips?: string[];
+  equipment?: string;
+  bodyPart?: string;
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
 };
 
 export type WorkoutPlanInput = {
