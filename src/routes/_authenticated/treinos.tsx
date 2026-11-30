@@ -133,6 +133,7 @@ function WorkoutsPage() {
                     {selectedPlanId === plan.id ? <div className="mt-4 space-y-3 border-t border-border pt-4">{list.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum exercício cadastrado.</p> : list.map((ex, index) => <div key={index} className="rounded-lg border border-border bg-background/70 p-3">
                       <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium">{index + 1}. {ex.name} {ex.optional ? <span className="text-xs text-muted-foreground">(opcional)</span> : null}</p><p className="mt-1 text-xs text-muted-foreground">{ex.sets ?? 3} séries · {ex.reps ? ex.reps + " repetições" : (ex.durationSeconds ?? 30) + " s"} · pausa {ex.restSeconds ?? 60} s</p></div>{ex.durationSeconds ? <Button size="sm" variant="outline" onClick={() => startTimer(ex.durationSeconds ?? 30, ex.name)}> <Play className="mr-1 size-3" /> Iniciar</Button> : null}</div>
                       {ex.description ? <p className="mt-2 text-xs text-muted-foreground">{ex.description}</p> : null}
+                      {/(corrida|caminhada|correr|caminhar|running|walking)/i.test(ex.name) ? <CardioTracker activityName={ex.name} /> : null}
                       {ex.instructions ? <div className="mt-2"><p className="text-[11px] font-semibold text-foreground">Como fazer</p><p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{ex.instructions}</p></div> : null}
                       {(ex.equipment || ex.bodyPart || ex.primaryMuscles?.length) ? <div className="mt-2 flex flex-wrap gap-1.5">{ex.equipment ? <span className="rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground">Equipamento: {ex.equipment}</span> : null}{ex.bodyPart ? <span className="rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground">Região: {ex.bodyPart.replace(/_/g, " ")}</span> : null}{ex.primaryMuscles?.map((muscle) => <span key={muscle} className="rounded-full bg-primary-soft px-2 py-1 text-[10px] text-primary">{muscle.replace(/_/g, " ")}</span>)}</div> : null}
                       {ex.tips?.length ? <div className="mt-2 rounded-lg bg-muted/50 p-2"><p className="text-[11px] font-semibold">Dicas de execução</p><ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-muted-foreground">{ex.tips.map((tip, tipIndex) => <li key={tipIndex}>{tip}</li>)}</ul></div> : null}
@@ -183,3 +184,79 @@ function WorkoutsPage() {
     </div>
   </AppShell>;
 }
+
+function CardioTracker({ activityName }: { activityName: string }) {
+  const isWalking = /caminhada|caminhar|walking/i.test(activityName) && !/corrida/i.test(activityName);
+  const [paceMinutes, setPaceMinutes] = useState(isWalking ? 12 : 8);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [running, setRunning] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(interval);
+  }, [running]);
+
+  const elapsed = elapsedMs + (running && startedAt !== null ? Math.max(0, now - startedAt) : 0);
+  const totalSeconds = Math.floor(elapsed / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const timeLabel = [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  const safePace = Math.max(3, Math.min(30, Number.isFinite(paceMinutes) ? paceMinutes : (isWalking ? 12 : 8)));
+  const estimatedKm = totalSeconds / (safePace * 60);
+
+  function toggleTimer() {
+    if (running) {
+      setElapsedMs(elapsed);
+      setStartedAt(null);
+      setRunning(false);
+    } else {
+      setStartedAt(Date.now());
+      setNow(Date.now());
+      setRunning(true);
+    }
+  }
+
+  function resetTimer() {
+    setRunning(false);
+    setStartedAt(null);
+    setElapsedMs(0);
+    setNow(Date.now());
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-primary/20 bg-primary-soft/20 p-3">
+      <div className="flex items-center gap-2">
+        <Clock3 className="size-4 text-primary-glow" />
+        <p className="text-sm font-semibold">Corrida e caminhada</p>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="rounded-lg border border-border bg-background/70 p-3">
+          <p className="text-[11px] text-muted-foreground">Tempo</p>
+          <p className="mt-1 font-display text-xl font-bold tabular-nums">{timeLabel}</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background/70 p-3">
+          <p className="text-[11px] text-muted-foreground">Distância estimada</p>
+          <p className="mt-1 font-display text-xl font-bold tabular-nums">{estimatedKm.toFixed(2).replace(".", ",")} <span className="text-xs font-medium">km</span></p>
+        </div>
+      </div>
+      <label className="mt-3 block space-y-1 text-xs">
+        <span className="font-medium">Ritmo médio (minutos por km)</span>
+        <Input type="number" min="3" max="30" step="0.5" value={paceMinutes} onChange={(event) => setPaceMinutes(Number(event.target.value))} />
+      </label>
+      <div className="mt-3 flex gap-2">
+        <Button type="button" size="sm" className="flex-1" onClick={toggleTimer}>
+          {running ? <><Pause className="mr-1 size-3.5" /> Pausar</> : <><Play className="mr-1 size-3.5" /> {elapsedMs > 0 ? "Continuar" : "Iniciar"}</>}
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={resetTimer} disabled={elapsedMs === 0 && !running}>
+          <RotateCcw className="mr-1 size-3.5" /> Zerar
+        </Button>
+      </div>
+      <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">A distância é estimada pelo tempo e pelo ritmo informado. Não usa GPS nem mede passos; ajuste o ritmo para aproximar o resultado da atividade.</p>
+    </div>
+  );
+}
+
