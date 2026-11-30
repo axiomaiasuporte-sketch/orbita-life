@@ -61,16 +61,25 @@ function getPattern(name: string): Pattern {
 }
 
 function Figure({ pose }: { pose: Pose }) {
-  const line = (a: Point, b: Point, key: string) => <line key={key} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="currentColor" strokeWidth="6" strokeLinecap="round" />;
-  return <svg viewBox="0 0 160 130" role="img" aria-label="Ilustração do movimento" className="h-32 w-full text-violet-700">
-    <circle cx={pose.head[0]} cy={pose.head[1]} r="8" fill="#c4b5fd" stroke="currentColor" strokeWidth="3" />
-    {line(pose.neck,pose.shoulder,"neck")}{line(pose.shoulder,pose.hip,"body")}
-    {line(pose.shoulder,pose.elbow,"arm1")}{line(pose.elbow,pose.hand,"arm2")}
-    {line(pose.shoulder,pose.otherElbow,"arm3")}{line(pose.otherElbow,pose.otherHand,"arm4")}
-    {line(pose.hip,pose.knee,"leg1")}{line(pose.knee,pose.foot,"leg2")}
-    {line(pose.hip,pose.otherKnee,"leg3")}{line(pose.otherKnee,pose.otherFoot,"leg4")}
-    <circle cx={pose.shoulder[0]} cy={pose.shoulder[1]} r="4" fill="#8b5cf6" />
-    <circle cx={pose.hip[0]} cy={pose.hip[1]} r="4" fill="#8b5cf6" />
+  const limb = (a: Point, b: Point, key: string, width = 12) => (
+    <g key={key}>
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#4c1d95" strokeWidth={width + 4} strokeLinecap="round" opacity=".18" />
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="url(#orbitaSuit)" strokeWidth={width} strokeLinecap="round" />
+      <circle cx={b[0]} cy={b[1]} r={width * .42} fill="#a78bfa" stroke="#5b21b6" strokeWidth="1.5" />
+    </g>
+  );
+  const torso = "M " + (pose.shoulder[0]-10) + " " + (pose.shoulder[1]-3) + " Q " + pose.shoulder[0] + " " + (pose.shoulder[1]-9) + " " + (pose.shoulder[0]+10) + " " + (pose.shoulder[1]-3) + " L " + (pose.hip[0]+9) + " " + (pose.hip[1]-1) + " Q " + pose.hip[0] + " " + (pose.hip[1]+7) + " " + (pose.hip[0]-9) + " " + (pose.hip[1]-1) + " Z";
+  const hair = "M " + (pose.head[0]-8) + " " + (pose.head[1]-2) + " Q " + (pose.head[0]-7) + " " + (pose.head[1]-12) + " " + (pose.head[0]+2) + " " + (pose.head[1]-10) + " Q " + (pose.head[0]+10) + " " + (pose.head[1]-8) + " " + (pose.head[0]+8) + " " + (pose.head[1]-1) + " Q " + (pose.head[0]+2) + " " + (pose.head[1]-5) + " " + (pose.head[0]-8) + " " + (pose.head[1]-2);
+  return <svg viewBox="0 0 160 130" role="img" aria-label="Personagem demonstrando a execução do exercício" className="h-32 w-full overflow-visible">
+    <defs><linearGradient id="orbitaSuit" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a78bfa" /><stop offset=".55" stopColor="#7c3aed" /><stop offset="1" stopColor="#4c1d95" /></linearGradient><linearGradient id="orbitaSkin" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4c7a1" /><stop offset="1" stopColor="#d99a78" /></linearGradient></defs>
+    {limb(pose.hip, pose.knee, "leg1", 14)}{limb(pose.knee, pose.foot, "leg2", 11)}{limb(pose.hip, pose.otherKnee, "leg3", 14)}{limb(pose.otherKnee, pose.otherFoot, "leg4", 11)}
+    <g fill="#312e81"><ellipse cx={pose.foot[0]+4} cy={pose.foot[1]+2} rx="9" ry="4" /><ellipse cx={pose.otherFoot[0]+4} cy={pose.otherFoot[1]+2} rx="9" ry="4" /></g>
+    {limb(pose.shoulder, pose.elbow, "arm1", 12)}{limb(pose.elbow, pose.hand, "arm2", 10)}{limb(pose.shoulder, pose.otherElbow, "arm3", 12)}{limb(pose.otherElbow, pose.otherHand, "arm4", 10)}
+    <circle cx={pose.hand[0]} cy={pose.hand[1]} r="4.5" fill="url(#orbitaSkin)" /><circle cx={pose.otherHand[0]} cy={pose.otherHand[1]} r="4.5" fill="url(#orbitaSkin)" />
+    <path d={torso} fill="url(#orbitaSuit)" stroke="#5b21b6" strokeWidth="1.8" /><path d={"M "+pose.shoulder[0]+" "+(pose.shoulder[1]+2)+" L "+pose.hip[0]+" "+(pose.hip[1]-3)} stroke="#ddd6fe" strokeWidth="2" opacity=".75" strokeLinecap="round" />
+    <path d={"M "+(pose.neck[0]-4)+" "+(pose.neck[1]-1)+" L "+(pose.neck[0]+4)+" "+(pose.neck[1]-1)+" L "+(pose.shoulder[0]+4)+" "+(pose.shoulder[1]+1)+" L "+(pose.shoulder[0]-4)+" "+(pose.shoulder[1]+1)+" Z"} fill="url(#orbitaSkin)" />
+    <circle cx={pose.head[0]} cy={pose.head[1]} r="9" fill="url(#orbitaSkin)" stroke="#b77958" strokeWidth="1.4" /><path d={hair} fill="#312e81" /><circle cx={pose.head[0]+3} cy={pose.head[1]+1} r="1" fill="#4c1d95" />
+    <path d={"M "+(pose.shoulder[0]-5)+" "+(pose.shoulder[1]+5)+" Q "+pose.shoulder[0]+" "+(pose.shoulder[1]+2)+" "+(pose.shoulder[0]+5)+" "+(pose.shoulder[1]+5)} fill="none" stroke="#ede9fe" strokeWidth="1.5" strokeLinecap="round" />
   </svg>;
 }
 
