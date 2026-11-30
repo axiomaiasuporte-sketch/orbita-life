@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Clock3, Dumbbell, ImagePlus, Pause, Pencil, Play, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { Activity, Clock3, Dumbbell, Pause, Pencil, Play, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/AppShell";
 import { EmptyState } from "@/components/app/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createWorkoutPlan, deleteWorkoutPlan, fetchWorkoutPlans, updateWorkoutPlan, type WorkoutExercise, type WorkoutPlanInput } from "@/services/routine";
-import { EXERCISE_CATALOG, fetchPublicExerciseMedia, normalizeExerciseName, searchExerciseCatalog, type PublicExerciseMedia } from "@/data/exercise-library";
+import { EXERCISE_CATALOG, searchExerciseCatalog } from "@/data/exercise-library";
 import { ExerciseDemo } from "@/components/app/ExerciseDemo";
 
 export const Route = createFileRoute("/_authenticated/treinos")({
@@ -36,17 +36,6 @@ function WorkoutsPage() {
   const [running, setRunning] = useState(false);
   const [timerLabel, setTimerLabel] = useState("Exercício");
   const [timerEndAt, setTimerEndAt] = useState<number | null>(null);
-  const [publicMedia, setPublicMedia] = useState<PublicExerciseMedia[]>([]);
-  const [libraryLoading, setLibraryLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    fetchPublicExerciseMedia().then((items) => { if (active) setPublicMedia(items); }).catch(() => {
-      if (active) toast.info("Biblioteca visual indisponível no momento; o catálogo de exercícios continua disponível.");
-    }).finally(() => { if (active) setLibraryLoading(false); });
-    return () => { active = false; };
-  }, []);
-
   useEffect(() => {
     if (!running || timerEndAt === null) return;
     const update = () => {
@@ -67,35 +56,9 @@ function WorkoutsPage() {
     setDraft({ title: plan.title, weekday: plan.weekday, kind: plan.kind, at_time: plan.at_time?.slice(0, 5) ?? "", exercises: (Array.isArray(plan.exercises) ? plan.exercises : []) as unknown as WorkoutExercise[] });
     setExercise(emptyExercise()); setEditingExercise(null);
   }
-  function findExerciseMedia(name: string) {
-    const normalizedName = normalizeExerciseName(name);
-    const item = EXERCISE_CATALOG.find((entry) =>
-      [entry.name, ...entry.aliases].some((alias) => {
-        const normalizedAlias = normalizeExerciseName(alias);
-        return normalizedAlias === normalizedName || normalizedName.includes(normalizedAlias) || normalizedAlias.includes(normalizedName);
-      })
-    );
-    const terms = item?.searchTerms ?? [name];
-    const ignored = new Set(["with", "the", "and", "exercise", "resistance", "band", "bodyweight", "standing", "seated"]);
-    let best: { imageUrl: string; score: number } | undefined;
-    for (const media of publicMedia) {
-      const mediaName = normalizeExerciseName(media.name);
-      for (const term of terms) {
-        const words = normalizeExerciseName(term).split(" ").filter((word) => word.length > 2 && !ignored.has(word));
-        if (!words.length) continue;
-        const matched = words.filter((word) => mediaName.includes(word)).length;
-        const score = matched / words.length;
-        if (matched >= Math.min(2, words.length) && score >= 0.6 && (!best || score > best.score)) {
-          best = { imageUrl: media.imageUrl, score };
-        }
-      }
-    }
-    return best?.imageUrl;
-  }
   function chooseCatalogExercise(name: string) {
     const item = EXERCISE_CATALOG.find((entry) => entry.name === name);
-    const remote = publicMedia.find((entry) => normalizeExerciseName(entry.name) === normalizeExerciseName(name));
-    setExercise((current) => ({ ...current, name, instructions: item?.instructions ?? remote?.description ?? current.instructions ?? "", mediaUrl: findExerciseMedia(name) ?? current.mediaUrl ?? "" }));
+    setExercise((current) => ({ ...current, name, instructions: item?.instructions ?? current.instructions ?? "", mediaUrl: "" }));
   }
   function saveExercise(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -197,13 +160,11 @@ function WorkoutsPage() {
               <div className="border-t border-border pt-3"><p className="text-sm font-semibold">Exercícios ({draft.exercises.length})</p>
                 {draft.exercises.map((ex, i) => <div key={i} className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm"><span className="min-w-0 truncate">{ex.name}</span><span className="flex shrink-0 gap-1"><Button type="button" size="icon" variant="ghost" onClick={() => editExercise(i)}><Pencil className="size-3.5" /></Button><Button type="button" size="icon" variant="ghost" onClick={() => removeExercise(i)}><X className="size-3.5" /></Button></span></div>)}
               </div>
-              <div className="rounded-xl border border-border bg-background/40 p-3"><p className="mb-2 text-xs text-muted-foreground">Catálogo Órbita · {EXERCISE_CATALOG.length} exercícios disponíveis{libraryLoading ? " · buscando demonstrações..." : publicMedia.length ? " · biblioteca visual conectada" : ""}</p><p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Plus className="size-4" /> {editingExercise === null ? "Adicionar exercício" : "Editar exercício"}</p>
+              <div className="rounded-xl border border-border bg-background/40 p-3"><p className="mb-2 text-xs text-muted-foreground">Catálogo Órbita · {EXERCISE_CATALOG.length} exercícios disponíveis · demonstrações ilustradas padronizadas</p><p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Plus className="size-4" /> {editingExercise === null ? "Adicionar exercício" : "Editar exercício"}</p>
                 <form className="space-y-3" onSubmit={saveExercise}>
-                  <label className="block space-y-1 text-xs"><span>Nome do exercício</span><Input value={exercise.name} onChange={(e) => setExercise({ ...exercise, name: e.target.value })} placeholder="Digite para buscar no catálogo..." maxLength={100} required /></label>{exercise.name.trim() ? <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-border bg-background p-2">{searchExerciseCatalog(exercise.name, publicMedia).map((item) => <button type="button" key={item.name} onClick={() => chooseCatalogExercise(item.name)} className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-xs hover:bg-accent"><span>{item.name}</span><span className="text-muted-foreground">Selecionar</span></button>)}{searchExerciseCatalog(exercise.name).length === 0 ? <p className="px-2 py-2 text-xs text-muted-foreground">Nenhum resultado no catálogo. Você pode cadastrar o nome manualmente.</p> : null}</div> : null}
+                  <label className="block space-y-1 text-xs"><span>Nome do exercício</span><Input value={exercise.name} onChange={(e) => setExercise({ ...exercise, name: e.target.value })} placeholder="Digite para buscar no catálogo..." maxLength={100} required /></label>{exercise.name.trim() ? <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-border bg-background p-2">{searchExerciseCatalog(exercise.name).map((item) => <button type="button" key={item.name} onClick={() => chooseCatalogExercise(item.name)} className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-xs hover:bg-accent"><span>{item.name}</span><span className="text-muted-foreground">Selecionar</span></button>)}{searchExerciseCatalog(exercise.name).length === 0 ? <p className="px-2 py-2 text-xs text-muted-foreground">Nenhum resultado no catálogo. Você pode cadastrar o nome manualmente.</p> : null}</div> : null}
                   <div className="grid grid-cols-2 gap-2"><label className="space-y-1 text-xs"><span>Séries</span><Input type="number" min="1" max="20" value={exercise.sets ?? 3} onChange={(e) => setExercise({ ...exercise, sets: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Repetições</span><Input type="number" min="1" max="200" value={exercise.reps ?? 10} onChange={(e) => setExercise({ ...exercise, reps: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Duração (segundos)</span><Input type="number" min="1" max="3600" value={exercise.durationSeconds ?? 30} onChange={(e) => setExercise({ ...exercise, durationSeconds: Number(e.target.value) })} /></label><label className="space-y-1 text-xs"><span>Pausa (segundos)</span><Input type="number" min="0" max="1800" value={exercise.restSeconds ?? 60} onChange={(e) => setExercise({ ...exercise, restSeconds: Number(e.target.value) })} /></label></div>
                   <label className="block space-y-1 text-xs"><span>Orientações</span><textarea className="min-h-16 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={exercise.instructions ?? ""} onChange={(e) => setExercise({ ...exercise, instructions: e.target.value })} placeholder="Anotações sobre a execução..." maxLength={1000} /></label>{exercise.name.trim() ? <ExerciseDemo name={exercise.name} /> : null}
-                  <label className="block space-y-1 text-xs"><span className="flex items-center gap-1"><ImagePlus className="size-3.5" /> Link de GIF, imagem ou vídeo (opcional)</span><Input type="url" value={exercise.mediaUrl ?? ""} onChange={(e) => setExercise({ ...exercise, mediaUrl: e.target.value })} placeholder="https://..." /></label>
-                  <p className="text-[11px] text-muted-foreground">Use um link direto e confiável. O Órbita não hospeda esse arquivo.</p>
                   <div className="flex gap-2"><Button type="submit" size="sm" className="flex-1"><Plus className="mr-1 size-3.5" /> {editingExercise === null ? "Adicionar" : "Atualizar exercício"}</Button>{editingExercise !== null ? <Button type="button" size="sm" variant="outline" onClick={() => { setExercise(emptyExercise()); setEditingExercise(null); }}>Cancelar</Button> : null}</div>
                 </form>
               </div>
