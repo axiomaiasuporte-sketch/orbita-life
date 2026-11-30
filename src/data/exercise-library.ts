@@ -6,7 +6,7 @@ export type ExerciseCatalogItem = {
 };
 
 export const EXERCISE_CATALOG: ExerciseCatalogItem[] = [
-  { name: "Remada com elástico", aliases: ["remada elastico", "remada com faixa", "band row"], instructions: "Prenda a faixa com segurança, mantenha o tronco estável e puxe os cotovelos para trás. Volte devagar.", searchTerms: ["back", "row", "band row"] },
+  { name: "Remada com elástico", aliases: ["remada elastico", "remada com faixa", "band row"], instructions: "Prenda a faixa com segurança, mantenha o tronco estável e puxe os cotovelos para trás. Volte devagar.", searchTerms: ["band row", "resistance band row"] },
   { name: "Rosca bíceps", aliases: ["rosca direta", "biceps curl", "curl"], instructions: "Mantenha os cotovelos próximos ao tronco e faça o movimento sem balançar o corpo.", searchTerms: ["biceps curl", "dumbbell curl"] },
   { name: "Desenvolvimento de ombros", aliases: ["desenvolvimento", "shoulder press", "overhead press"], instructions: "Mantenha o abdômen firme e movimente os braços de forma controlada, sem forçar a amplitude.", searchTerms: ["shoulder press", "overhead press"] },
   { name: "Pull-apart com elástico", aliases: ["pull apart", "band pull apart", "abertura com elastico"], instructions: "Segure a faixa à frente do peito e afaste as mãos até aproximá-las da linha dos ombros. Retorne devagar.", searchTerms: ["band pull apart", "pull apart"] },
