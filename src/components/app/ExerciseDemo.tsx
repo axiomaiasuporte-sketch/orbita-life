@@ -9,6 +9,8 @@ type Pattern = { label: string; direction: "up" | "down" | "side" | "hold"; star
 const upright: Pose = { head:[80,18], neck:[80,29], shoulder:[80,39], elbow:[62,52], hand:[56,67], hip:[80,75], knee:[69,99], foot:[65,119], otherElbow:[98,52], otherHand:[104,67], otherKnee:[91,99], otherFoot:[95,119] };
 const patterns: Record<string, Pattern> = {
   squat: { label:"Agachar e levantar", direction:"down", start:upright, end:{...upright, hip:[80,83], knee:[64,91], foot:[58,113], otherKnee:[96,91], otherFoot:[102,113], shoulder:[80,46], elbow:[61,57], otherElbow:[99,57]} },
+  chestPress: { label:"Empurrar à frente", direction:"side", start:{...upright,elbow:[60,47],hand:[69,55],otherElbow:[100,47],otherHand:[91,55]}, end:{...upright,elbow:[38,43],hand:[20,43],otherElbow:[122,43],otherHand:[140,43]} },
+  incline: { label:"Descer e subir com apoio elevado", direction:"down", start:{head:[43,44],neck:[53,50],shoulder:[63,57],elbow:[68,76],hand:[80,87],hip:[99,78],knee:[117,93],foot:[133,108],otherElbow:[68,76],otherHand:[80,87],otherKnee:[117,93],otherFoot:[133,108]}, end:{head:[43,53],neck:[53,57],shoulder:[63,63],elbow:[68,81],hand:[80,91],hip:[99,84],knee:[117,96],foot:[133,109],otherElbow:[68,81],otherHand:[80,91],otherKnee:[117,96],otherFoot:[133,109]} },
   push: { label:"Flexionar e estender", direction:"down", start:{head:[29,65],neck:[40,66],shoulder:[49,68],elbow:[52,83],hand:[62,93],hip:[91,75],knee:[116,76],foot:[137,77],otherElbow:[51,83],otherHand:[62,93],otherKnee:[116,76],otherFoot:[137,77]}, end:{head:[29,76],neck:[40,76],shoulder:[49,77],elbow:[54,90],hand:[62,100],hip:[91,81],knee:[116,81],foot:[137,82],otherElbow:[54,90],otherHand:[62,100],otherKnee:[116,81],otherFoot:[137,82]} },
   curl: { label:"Flexionar o braço", direction:"up", start:upright, end:{...upright, elbow:[61,51],hand:[66,37],otherElbow:[99,51],otherHand:[94,37]} },
   row: { label:"Puxar em direção ao tronco", direction:"side", start:{...upright, shoulder:[80,43],elbow:[55,58],hand:[43,70],otherElbow:[105,58],otherHand:[117,70]}, end:{...upright, shoulder:[80,43],elbow:[66,47],hand:[73,60],otherElbow:[94,47],otherHand:[87,60]} },
@@ -27,7 +29,9 @@ const patterns: Record<string, Pattern> = {
 
 function getPattern(name: string): Pattern {
   const n = normalizeExerciseName(name);
-  if (/flexao|push up|pushup|chest press|supino/.test(n)) return patterns.push;
+  if (/chest press|supino/.test(n)) return patterns.chestPress;
+  if (/flexao inclinada|incline push/.test(n)) return patterns.incline;
+  if (/flexao|push up|pushup/.test(n)) return patterns.push;
   if (/agachamento|squat/.test(n)) return patterns.squat;
   if (/rosca|biceps curl|hammer curl/.test(n)) return patterns.curl;
   if (/remada|row|puxada|pulldown/.test(n)) return patterns.row;
