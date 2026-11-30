@@ -20,6 +20,7 @@ export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatal
         src={src}
         alt={exercise.name + " — demonstração"}
         loading="lazy"
+        data-fallback-index={candidates.indexOf(src)}
         className="aspect-square w-full object-contain"
         onError={(event) => {
           const image = event.currentTarget;
