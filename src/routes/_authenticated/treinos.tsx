@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createWorkoutPlan, deleteWorkoutPlan, fetchWorkoutPlans, updateWorkoutPlan, type WorkoutExercise, type WorkoutPlanInput } from "@/services/routine";
-import { fetchExerciseCatalog, searchExerciseCatalog, normalizeExerciseName, type ExerciseCatalogItem } from "@/data/exercise-library";
+import { fetchExerciseCatalog, searchExerciseCatalog, findCatalogExercise as resolveCatalogExercise, type ExerciseCatalogItem } from "@/data/exercise-library";
 import { ExerciseCatalogDemo } from "@/components/app/ExerciseCatalogDemo";
 
 export const Route = createFileRoute("/_authenticated/treinos")({
@@ -61,8 +61,7 @@ function WorkoutsPage() {
     setExercise((current) => ({ ...current, name: item.name, catalogId: item.id, instructions: item.instructions.join("\n"), imageStart: item.imageStart, imagePeak: item.imagePeak, imageMain: item.imageMain, description: item.description, tips: item.tips, equipment: item.equipment, bodyPart: item.bodyPart, primaryMuscles: item.primaryMuscles, secondaryMuscles: item.secondaryMuscles, mediaUrl: "" }));
   }
   function findCatalogExercise(name: string) {
-    const normalized = normalizeExerciseName(name);
-    return exerciseCatalog.find((item) => normalizeExerciseName(item.name) === normalized) || exerciseCatalog.find((item) => item.id === normalized.replace(/ /g, "-"));
+    return resolveCatalogExercise(exerciseCatalog, name);
   }
   function saveExercise(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
