@@ -21,9 +21,6 @@ export const Route = createFileRoute("/_authenticated")({
       if (!completed && location.pathname !== onboardingPath) {
         throw redirect({ to: onboardingPath });
       }
-      if (completed && location.pathname === onboardingPath) {
-        throw redirect({ to: "/inicio" });
-      }
     }
 
     return { user: data.user };
