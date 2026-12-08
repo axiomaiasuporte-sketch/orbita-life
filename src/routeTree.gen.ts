@@ -15,13 +15,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
-import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
-import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
+import { Route as AuthenticatedAnotacoesRouteImport } from './routes/_authenticated/anotacoes'
 import { Route as AuthenticatedAssistenteRouteImport } from './routes/_authenticated/assistente'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedEstudosRouteImport } from './routes/_authenticated/estudos'
+import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedRotinaRouteImport } from './routes/_authenticated/rotina'
 import { Route as AuthenticatedTreinosRouteImport } from './routes/_authenticated/treinos'
-import { Route as AuthenticatedAnotacoesRouteImport } from './routes/_authenticated/anotacoes'
-import { Route as AuthenticatedEstudosRouteImport } from './routes/_authenticated/estudos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,20 +52,30 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAnotacoesRoute = AuthenticatedAnotacoesRouteImport.update({
+  id: '/anotacoes',
+  path: '/anotacoes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAssistenteRoute = AuthenticatedAssistenteRouteImport.update({
+  id: '/assistente',
+  path: '/assistente',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedConfiguracoesRoute =
   AuthenticatedConfiguracoesRouteImport.update({
     id: '/configuracoes',
     path: '/configuracoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEstudosRoute = AuthenticatedEstudosRouteImport.update({
+  id: '/estudos',
+  path: '/estudos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
   id: '/inicio',
   path: '/inicio',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAssistenteRoute = AuthenticatedAssistenteRouteImport.update({
-  id: '/assistente',
-  path: '/assistente',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRotinaRoute = AuthenticatedRotinaRouteImport.update({
@@ -78,16 +88,6 @@ const AuthenticatedTreinosRoute = AuthenticatedTreinosRouteImport.update({
   path: '/treinos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAnotacoesRoute = AuthenticatedAnotacoesRouteImport.update({
-  id: '/anotacoes',
-  path: '/anotacoes',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedEstudosRoute = AuthenticatedEstudosRouteImport.update({
-  id: '/estudos',
-  path: '/estudos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -95,13 +95,13 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
-  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
-  '/inicio': typeof AuthenticatedInicioRoute
+  '/anotacoes': typeof AuthenticatedAnotacoesRoute
   '/assistente': typeof AuthenticatedAssistenteRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/estudos': typeof AuthenticatedEstudosRoute
+  '/inicio': typeof AuthenticatedInicioRoute
   '/rotina': typeof AuthenticatedRotinaRoute
   '/treinos': typeof AuthenticatedTreinosRoute
-  '/anotacoes': typeof AuthenticatedAnotacoesRoute
-  '/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,12 +109,13 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/anotacoes': typeof AuthenticatedAnotacoesRoute
+  '/assistente': typeof AuthenticatedAssistenteRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/estudos': typeof AuthenticatedEstudosRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/rotina': typeof AuthenticatedRotinaRoute
   '/treinos': typeof AuthenticatedTreinosRoute
-  '/anotacoes': typeof AuthenticatedAnotacoesRoute
-  '/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,13 +125,13 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
-  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
-  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/_authenticated/anotacoes': typeof AuthenticatedAnotacoesRoute
   '/_authenticated/assistente': typeof AuthenticatedAssistenteRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/estudos': typeof AuthenticatedEstudosRoute
+  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/rotina': typeof AuthenticatedRotinaRoute
   '/_authenticated/treinos': typeof AuthenticatedTreinosRoute
-  '/_authenticated/anotacoes': typeof AuthenticatedAnotacoesRoute
-  '/_authenticated/estudos': typeof AuthenticatedEstudosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,13 +141,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reset-password'
     | '/termos'
-    | '/configuracoes'
-    | '/inicio'
+    | '/anotacoes'
     | '/assistente'
+    | '/configuracoes'
+    | '/estudos'
+    | '/inicio'
     | '/rotina'
     | '/treinos'
-    | '/anotacoes'
-    | '/estudos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,12 +155,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reset-password'
     | '/termos'
+    | '/anotacoes'
+    | '/assistente'
     | '/configuracoes'
+    | '/estudos'
     | '/inicio'
     | '/rotina'
     | '/treinos'
-    | '/anotacoes'
-    | '/estudos'
   id:
     | '__root__'
     | '/'
@@ -168,12 +170,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reset-password'
     | '/termos'
+    | '/_authenticated/anotacoes'
+    | '/_authenticated/assistente'
     | '/_authenticated/configuracoes'
+    | '/_authenticated/estudos'
     | '/_authenticated/inicio'
     | '/_authenticated/rotina'
     | '/_authenticated/treinos'
-    | '/_authenticated/anotacoes'
-    | '/_authenticated/estudos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -229,18 +232,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/configuracoes': {
-      id: '/_authenticated/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/configuracoes'
-      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/inicio': {
-      id: '/_authenticated/inicio'
-      path: '/inicio'
-      fullPath: '/inicio'
-      preLoaderRoute: typeof AuthenticatedInicioRouteImport
+    '/_authenticated/anotacoes': {
+      id: '/_authenticated/anotacoes'
+      path: '/anotacoes'
+      fullPath: '/anotacoes'
+      preLoaderRoute: typeof AuthenticatedAnotacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assistente': {
@@ -248,6 +244,27 @@ declare module '@tanstack/react-router' {
       path: '/assistente'
       fullPath: '/assistente'
       preLoaderRoute: typeof AuthenticatedAssistenteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estudos': {
+      id: '/_authenticated/estudos'
+      path: '/estudos'
+      fullPath: '/estudos'
+      preLoaderRoute: typeof AuthenticatedEstudosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inicio': {
+      id: '/_authenticated/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof AuthenticatedInicioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/rotina': {
@@ -264,41 +281,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTreinosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/anotacoes': {
-      id: '/_authenticated/anotacoes'
-      path: '/anotacoes'
-      fullPath: '/anotacoes'
-      preLoaderRoute: typeof AuthenticatedAnotacoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/estudos': {
-      id: '/_authenticated/estudos'
-      path: '/estudos'
-      fullPath: '/estudos'
-      preLoaderRoute: typeof AuthenticatedEstudosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
-  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
+  AuthenticatedAnotacoesRoute: typeof AuthenticatedAnotacoesRoute
   AuthenticatedAssistenteRoute: typeof AuthenticatedAssistenteRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedEstudosRoute: typeof AuthenticatedEstudosRoute
+  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedRotinaRoute: typeof AuthenticatedRotinaRoute
   AuthenticatedTreinosRoute: typeof AuthenticatedTreinosRoute
-  AuthenticatedAnotacoesRoute: typeof AuthenticatedAnotacoesRoute
-  AuthenticatedEstudosRoute: typeof AuthenticatedEstudosRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
-  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
+  AuthenticatedAnotacoesRoute: AuthenticatedAnotacoesRoute,
   AuthenticatedAssistenteRoute: AuthenticatedAssistenteRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedEstudosRoute: AuthenticatedEstudosRoute,
+  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedRotinaRoute: AuthenticatedRotinaRoute,
   AuthenticatedTreinosRoute: AuthenticatedTreinosRoute,
-  AuthenticatedAnotacoesRoute: AuthenticatedAnotacoesRoute,
-  AuthenticatedEstudosRoute: AuthenticatedEstudosRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
