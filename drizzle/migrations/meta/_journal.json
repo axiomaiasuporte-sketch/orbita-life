@@ -29,6 +29,13 @@
       "when": 1796006792382,
       "tag": "0003_personalized_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796700634146,
+      "tag": "0004_fix_onboarding_modules_ambiguity",
+      "breakpoints": true
     }
   ]
 }

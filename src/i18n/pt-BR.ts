@@ -154,6 +154,13 @@ export const ptBR = {
     termsMeta: "Regras de uso da plataforma Órbita.",
     updated: "Atualizado em novembro de 2026",
   },
+  pageMetadata: {
+    routine: { title: "Minha rotina — Órbita", description: "Organize seus horários e atividades na sua rotina pessoal do Órbita." },
+    notes: { title: "Anotações e diário — Órbita", description: "Guarde suas anotações e registros pessoais no Órbita." },
+    studies: { title: "Estudos — Órbita", description: "Acompanhe matérias, tópicos e progresso dos seus estudos no Órbita." },
+    workouts: { title: "Treinos — Órbita", description: "Organize seus treinos e exercícios da semana no Órbita." },
+    assistant: { title: "Configuração personalizada — Órbita", description: "Personalize seu espaço, horários e preferências no Órbita." },
+  },
   assistant: {
     eyebrow: "Configuração personalizada",
     title: "Vamos preparar seu espaço",

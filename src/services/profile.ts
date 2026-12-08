@@ -54,7 +54,7 @@ export async function saveOnboardingProgress(step: number, data: OnboardingData)
   if (authError || !auth.user) throw new Error("not_authenticated");
   const { error } = await supabase.from("profiles").update({
     onboarding_step: Math.min(Math.max(step, 0), 4),
-    onboarding_data: data as unknown as Database["public"]["Tables"]["profiles"]["Update"]["onboarding_data"],
+    onboarding_data: data as unknown as NonNullable<Database["public"]["Tables"]["profiles"]["Update"]["onboarding_data"]>,
   }).eq("id", auth.user.id);
   if (error) throw error;
 }

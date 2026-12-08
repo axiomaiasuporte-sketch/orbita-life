@@ -60,7 +60,7 @@ export async function saveNote(input: NoteInput, id?: string) {
     milestones: {
       category: input.category,
       is_favorite: input.is_favorite,
-    } as unknown as Json,
+    } as unknown as NonNullable<Json>,
   };
   const result = id
     ? await supabase.from("goals").update(payload).eq("id", id)

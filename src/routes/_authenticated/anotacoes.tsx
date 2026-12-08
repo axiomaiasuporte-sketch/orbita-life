@@ -1,3 +1,4 @@
+import { t } from "@/i18n/pt-BR";
 import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fetchNotes, saveNote, deleteNote, type Note, type NoteInput } from "@/services/notes";
 
 export const Route = createFileRoute("/_authenticated/anotacoes")({
-  head: () => ({ meta: [{ title: "Anotações e diário — Órbita" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: t.pageMetadata.notes.title }, { name: "description", content: t.pageMetadata.notes.description }, { property: "og:title", content: t.pageMetadata.notes.title }, { property: "og:description", content: t.pageMetadata.notes.description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: NotesPage,
 });
 

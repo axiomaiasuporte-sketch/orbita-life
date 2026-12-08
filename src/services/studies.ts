@@ -18,9 +18,9 @@ function toStudySubject(row: GoalRow): StudySubject {
     topics: topics.filter((item): item is { [key: string]: Json | undefined } =>
       typeof item === "object" && item !== null && !Array.isArray(item)
     ).map((item, index) => ({
-      id: typeof item.id === "string" ? item.id : String(index),
-      title: typeof item.title === "string" ? item.title : "",
-      done: item.done === true,
+      id: typeof item["id"] === "string" ? item["id"] : String(index),
+      title: typeof item["title"] === "string" ? item["title"] : "",
+      done: item["done"] === true,
     })).filter((topic) => topic.title.trim().length > 0),
   };
 }
@@ -46,7 +46,7 @@ export async function saveStudySubject(input: StudyInput, id?: string) {
     description: input.description.trim(),
     deadline: input.deadline || null,
     category: "estudos",
-    milestones: input.topics as unknown as Json,
+    milestones: input.topics as unknown as NonNullable<Json>,
     progress,
   };
   const result = id

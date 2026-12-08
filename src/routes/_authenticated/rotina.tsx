@@ -1,3 +1,4 @@
+import { t } from "@/i18n/pt-BR";
 import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,7 @@ import {
 } from "@/services/routine";
 
 export const Route = createFileRoute("/_authenticated/rotina")({
-  head: () => ({ meta: [{ title: "Minha rotina — Órbita" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: t.pageMetadata.routine.title }, { name: "description", content: t.pageMetadata.routine.description }, { property: "og:title", content: t.pageMetadata.routine.title }, { property: "og:description", content: t.pageMetadata.routine.description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: RoutinePage,
 });
 

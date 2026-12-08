@@ -22,9 +22,10 @@ export function ExerciseCatalogDemo({ exercise }: { exercise: Pick<ExerciseCatal
         className="aspect-square w-full object-contain"
         onError={(event) => {
           const image = event.currentTarget;
-          const nextIndex = Number(image.dataset.fallbackIndex || "0") + 1;
-          image.dataset.fallbackIndex = String(nextIndex);
-          if (nextIndex < candidates.length) image.src = candidates[nextIndex];
+          const nextIndex = Number(image.dataset["fallbackIndex"] || "0") + 1;
+          image.dataset["fallbackIndex"] = String(nextIndex);
+          const next = candidates[nextIndex];
+          if (next) image.src = next;
           else image.style.display = "none";
         }}
       />

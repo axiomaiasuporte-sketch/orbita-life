@@ -121,7 +121,7 @@ export function translateExerciseText(value: string): string {
     const translated = PT_TERMS[word.toLocaleLowerCase("es")];
     if (!translated) return word;
     if (word === word.toLocaleUpperCase("es")) return translated.toLocaleUpperCase("pt-BR");
-    if (word[0] === word[0].toLocaleUpperCase("es")) return translated[0].toLocaleUpperCase("pt-BR") + translated.slice(1);
+    if (word.charAt(0) === word.charAt(0).toLocaleUpperCase("es")) return translated.charAt(0).toLocaleUpperCase("pt-BR") + translated.slice(1);
     return translated;
   });
 }
@@ -188,9 +188,9 @@ function toCatalogItem(item: RepDbExercise): ExerciseCatalogItem {
     bodyPart: item.body_part ? translateMuscle(item.body_part) : "",
     primaryMuscles: (item.primary_muscles || []).map(translateMuscle),
     secondaryMuscles: (item.secondary_muscles || []).map(translateMuscle),
-    imageStart: imageUrl(flat?.start),
-    imagePeak: imageUrl(flat?.peak),
-    imageMain: imageUrl(flat?.main),
+    ...(flat?.start ? { imageStart: imageUrl(flat.start) as string } : {}),
+    ...(flat?.peak ? { imagePeak: imageUrl(flat.peak) as string } : {}),
+    ...(flat?.main ? { imageMain: imageUrl(flat.main) as string } : {}),
   };
 }
 

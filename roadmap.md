@@ -10,3 +10,4 @@
 - [ ] Etapa 7 — cenário completo de 11 passos, acessibilidade, segurança, persistência e ajustes visuais.
 
 O documento completo enviado é a referência; nenhum requisito foi descartado. Avançar somente após validar a etapa anterior.
+- [x] Correção solicitada — concluir configuração sem erro, preservar escolhas e testar persistência sem duplicação.

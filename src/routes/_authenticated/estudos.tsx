@@ -1,3 +1,4 @@
+import { t } from "@/i18n/pt-BR";
 import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,7 +19,7 @@ import {
 } from "@/services/studies";
 
 export const Route = createFileRoute("/_authenticated/estudos")({
-  head: () => ({ meta: [{ title: "Estudos — Órbita" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: t.pageMetadata.studies.title }, { name: "description", content: t.pageMetadata.studies.description }, { property: "og:title", content: t.pageMetadata.studies.title }, { property: "og:description", content: t.pageMetadata.studies.description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: StudiesPage,
 });
 

@@ -10,7 +10,7 @@ import { meQuery, saveOnboardingProgress, finishOnboarding, type OnboardingData 
 import { t } from "@/i18n/pt-BR";
 
 export const Route = createFileRoute("/_authenticated/assistente")({
-  head: () => ({ meta: [{ title: "Configuração personalizada — Órbita" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: t.pageMetadata.assistant.title }, { name: "description", content: t.pageMetadata.assistant.description }, { property: "og:title", content: t.pageMetadata.assistant.title }, { property: "og:description", content: t.pageMetadata.assistant.description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   pendingComponent: () => <AppShell><Skeleton className="h-80 rounded-2xl" /></AppShell>,
   component: AssistantPage,

@@ -114,7 +114,7 @@ export async function createWorkoutPlan(input: WorkoutPlanInput, sortOrder: numb
   if (authError || !auth.user) throw new Error("not_authenticated");
   const { error } = await supabase.from("workout_plans").insert({
     ...input,
-    exercises: input.exercises as unknown as Database["public"]["Tables"]["workout_plans"]["Insert"]["exercises"],
+    exercises: input.exercises as unknown as NonNullable<Database["public"]["Tables"]["workout_plans"]["Insert"]["exercises"]>,
     user_id: auth.user.id,
     sort_order: sortOrder,
   });
@@ -124,7 +124,7 @@ export async function createWorkoutPlan(input: WorkoutPlanInput, sortOrder: numb
 export async function updateWorkoutPlan(id: string, input: WorkoutPlanInput) {
   const { error } = await supabase.from("workout_plans").update({
     ...input,
-    exercises: input.exercises as unknown as Database["public"]["Tables"]["workout_plans"]["Update"]["exercises"],
+    exercises: input.exercises as unknown as NonNullable<Database["public"]["Tables"]["workout_plans"]["Update"]["exercises"]>,
   }).eq("id", id);
   if (error) throw error;
 }

@@ -98,4 +98,29 @@ describe.skipIf(!live)("Live account isolation (disposable users)", () => {
       await request(`/rest/v1/login_attempts?key_hash=eq.${hash}`, adminKey ?? "", undefined, "DELETE");
     }
   });
+  it("completes onboarding, saves selected modules and never duplicates setup on retry", async () => {
+    const data = {
+      name: "Teste descartável", spaceName: "Espaço de teste", goal: "Organizar minha rotina",
+      style: "visual", dayStart: "06:00", weekStart: 1, wake: "07:00", sleep: "23:00",
+      theme: "dark", accent: "azul", timeFormat: "24h",
+      modules: { rotina: true, financeiro: false }, notifications: { rotina: true },
+      blocks: [{ title: "Bloco de teste", start: "07:00", end: "08:00", category: "pessoal", weekdays: [1, 2, 3, 4, 5] }],
+    };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const completed = await request("/rest/v1/rpc/finish_onboarding", tokenA, { p_data: data }, "POST");
+      expect(completed.status).toBe(204);
+    }
+    const profile = await request(`/rest/v1/profiles?id=eq.${ids[0]}`, tokenA);
+    const rows = await profile.json();
+    expect(rows[0].onboarding_step).toBe(5);
+    expect(rows[0].onboarding_completed_at).toBeTruthy();
+    expect(rows[0].onboarding_data.modules).toEqual(data.modules);
+    const preferences = await request(`/rest/v1/user_preferences?user_id=eq.${ids[0]}`, tokenA);
+    expect((await preferences.json())[0].modules).toEqual(data.modules);
+    const blocks = await request(`/rest/v1/routine_blocks?user_id=eq.${ids[0]}`, tokenA);
+    expect((await blocks.json()).length).toBe(1);
+    const templates = await request(`/rest/v1/task_templates?user_id=eq.${ids[0]}`, tokenA);
+    expect((await templates.json()).length).toBe(2);
+  });
+
 });
